@@ -20,7 +20,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
 --- a/chrome/android/java/res/values/values.xml
 +++ b/chrome/android/java/res/values/values.xml
-@@ -19,6 +19,9 @@ found in the LICENSE file.
+@@ -19,6 +19,9 @@
      <!-- Compositor Tab Title Text -->
      <bool name="compositor_tab_title_fake_bold_text">true</bool>
  
@@ -32,7 +32,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      <integer name="downloading_fill_animation_fill_out_delay">200</integer>
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -10,6 +10,10 @@ found in the LICENSE file.
+@@ -10,6 +10,10 @@
      <org.chromium.components.browser_ui.settings.ChromeBasePreferenceCategory
          android:key="privacy_section"
          android:title="@string/privacy_section_title" />
@@ -45,7 +45,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
          android:title="@string/clear_browsing_data_title"
 --- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -98,6 +98,7 @@ public class PrivacySettings extends Chr
+@@ -98,6 +98,7 @@
      private static final String PREF_SAFE_BROWSING = "safe_browsing";
      private static final String PREF_PASSWORD_LEAK_DETECTION = "password_leak_detection";
      private static final String PREF_SYNC_AND_SERVICES_LINK = "sync_and_services_link";
@@ -55,7 +55,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      private static final String PREF_JAVASCRIPT_OPTIMIZER = "javascript_optimizer";
 --- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
 +++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
-@@ -467,6 +467,7 @@ ChromeAutocompleteProviderClient::GetBui
+@@ -468,6 +468,7 @@
    builtins_to_provide.push_back(chrome::kChromeUISettingsURL16);
  #endif
    builtins_to_provide.push_back(chrome::kChromeUIVersionURL16);
@@ -95,7 +95,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  
  #if BUILDFLAG(IS_CHROMEOS)
  #include "chromeos/ash/components/network/proxy/proxy_config_service_impl.h"
-@@ -59,8 +63,22 @@ ProxyServiceFactory::CreatePrefProxyConf
+@@ -60,8 +64,22 @@
    return std::make_unique<ash::ProxyConfigServiceImpl>(
        profile_prefs, local_state_prefs, nullptr);
  #else
@@ -119,7 +119,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
        policy_service, enterprise_proxy_service);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  }
-@@ -78,3 +96,8 @@ ProxyServiceFactory::CreatePrefProxyConf
+@@ -79,3 +97,8 @@
        /*proxy_config_service_task_runner=*/nullptr, /*policy_service=*/nullptr);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  }
@@ -138,7 +138,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  
  class PrefProxyConfigTracker;
  class PrefService;
-@@ -46,6 +47,8 @@ class ProxyServiceFactory {
+@@ -46,6 +47,8 @@
        policy::PolicyService* policy_service,
        enterprise_net::EnterpriseProxyService* enterprise_proxy_service);
  
@@ -149,7 +149,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
    // (ChromeOS only).
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -240,6 +240,8 @@
+@@ -245,6 +245,8 @@
  #endif  // !BUILDFLAG(IS_ANDROID)
  #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
  
@@ -158,18 +158,18 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  #if BUILDFLAG(ENABLE_BACKGROUND_MODE)
  #include "chrome/browser/background/extensions/background_mode_manager.h"
  #endif
-@@ -1543,6 +1545,8 @@ void RegisterLocalState(PrefRegistrySimp
+@@ -1737,6 +1739,8 @@
    component_updater::RegisterPrefs(registry);
    domain_reliability::RegisterPrefs(registry);
    embedder_support::OriginTrialPrefs::RegisterPrefs(registry);
 +  ProxyServiceFactory::RegisterPrefs(registry);
 +
    enterprise_reporting::RegisterLocalStatePrefs(registry);
- #if BUILDFLAG(IS_ANDROID)
-   enterprise_signals_disclaimer::RegisterLocalStatePrefs(registry);
+   ExternalProtocolHandler::RegisterPrefs(registry);
+   flags_ui::PrefServiceFlagsStorage::RegisterPrefs(registry);
 --- a/chrome/browser/prefs/chrome_command_line_pref_store.cc
 +++ b/chrome/browser/prefs/chrome_command_line_pref_store.cc
-@@ -159,7 +159,7 @@ void ChromeCommandLinePrefStore::ApplyPr
+@@ -159,7 +159,7 @@
          command_line()->GetSwitchValueASCII(switches::kProxyBypassList);
      SetValue(proxy_config::prefs::kProxy,
               base::Value(ProxyConfigDictionary::CreateFixedServers(
@@ -178,7 +178,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
               WriteablePrefStore::DEFAULT_PREF_WRITE_FLAGS);
    }
  }
---- /dev/null
+--- a/chrome/browser/resources/proxy_config.css
 +++ b/chrome/browser/resources/proxy_config.css
 @@ -0,0 +1,61 @@
 +/* Copyright (c) 2013 The Chromium Authors. All rights reserved.
@@ -242,7 +242,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +  width: 95%;
 +  height: 4em;
 +}
---- /dev/null
+--- a/chrome/browser/resources/proxy_config.html
 +++ b/chrome/browser/resources/proxy_config.html
 @@ -0,0 +1,77 @@
 +﻿<!doctype html>
@@ -322,7 +322,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +  </div>
 +</body>
 +</html>
---- /dev/null
+--- a/chrome/browser/resources/proxy_config.js
 +++ b/chrome/browser/resources/proxy_config.js
 @@ -0,0 +1,278 @@
 +/*
@@ -605,7 +605,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +})();
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -49,6 +49,7 @@ source_set("configs") {
+@@ -43,6 +43,7 @@
    deps = [
      ":gcm_internals_ui",
      ":net_export_ui",
@@ -613,7 +613,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      ":ntp_tiles_internals_ui",
      ":signin_internals_ui",
      ":webui",
-@@ -1080,3 +1081,24 @@ source_set("unit_tests") {
+@@ -1133,3 +1134,24 @@
      ]
    }
  }
@@ -640,7 +640,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +}
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -75,6 +75,9 @@
+@@ -80,6 +80,9 @@
  #include "chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h"
  #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
  
@@ -650,7 +650,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  #if BUILDFLAG(ENABLE_WEBUI_CERTIFICATE_VIEWER)
  #include "chrome/browser/ui/webui/certificate_viewer/certificate_viewer_ui.h"
  #endif
-@@ -499,7 +502,7 @@ void RegisterChromeWebUIConfigs() {
+@@ -513,7 +516,7 @@
    map.AddWebUIConfig(std::make_unique<SigninErrorUIConfig>());
    map.AddWebUIConfig(std::make_unique<SigninEmailConfirmationUIConfig>());
  #endif  //  !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
@@ -659,7 +659,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  #if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
    map.AddWebUIConfig(
        std::make_unique<safe_browsing::ChromeSafeBrowsingUIConfig>());
---- /dev/null
+--- a/chrome/browser/ui/webui/proxy_config_ui.cc
 +++ b/chrome/browser/ui/webui/proxy_config_ui.cc
 @@ -0,0 +1,393 @@
 +/*
@@ -1055,7 +1055,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +  source->AddResourcePath("proxy_config.js", IDR_PROXY_CONFIG_JS);
 +  source->SetDefaultResource(IDR_PROXY_CONFIG_HTML);
 +}
---- /dev/null
+--- a/chrome/browser/ui/webui/proxy_config_ui.h
 +++ b/chrome/browser/ui/webui/proxy_config_ui.h
 @@ -0,0 +1,41 @@
 +/*
@@ -1101,7 +1101,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +#endif  // CHROME_BROWSER_UI_WEBUI_PROXY_CONFIG_UI_H_
 --- a/chrome/common/webui_url_constants.cc
 +++ b/chrome/common/webui_url_constants.cc
-@@ -121,6 +121,7 @@ bool IsSystemWebUIHost(std::string_view
+@@ -120,6 +120,7 @@
  base::span<const base::cstring_view> ChromeURLHosts() {
    static constexpr auto kChromeURLHosts = std::to_array<base::cstring_view>({
        "ungoogled-first-run",
@@ -1111,7 +1111,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
        kChromeUIActorInternalsHost,
 --- a/chrome/common/webui_url_constants.h
 +++ b/chrome/common/webui_url_constants.h
-@@ -223,6 +223,8 @@ inline constexpr char kChromeUINetIntern
+@@ -224,6 +224,8 @@
  inline constexpr char kChromeUINetInternalsURL[] = "chrome://net-internals/";
  inline constexpr char kChromeUINewTabHost[] = "newtab";
  inline constexpr char kChromeUINewTabFooterHost[] = "newtab-footer";
@@ -1122,16 +1122,16 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      "new-tab-page-third-party";
 --- a/components/proxy_config/pref_proxy_config_tracker_impl.cc
 +++ b/components/proxy_config/pref_proxy_config_tracker_impl.cc
-@@ -585,7 +585,7 @@ PrefProxyConfigTrackerImpl::GetEffective
+@@ -585,7 +585,7 @@
  // static
  void PrefProxyConfigTrackerImpl::RegisterPrefs(PrefRegistrySimple* registry) {
    registry->RegisterDictionaryPref(proxy_config::prefs::kProxy,
 -                                   ProxyConfigDictionary::CreateSystem());
 +                                   ProxyConfigDictionary::CreateDirect());
    registry->RegisterListPref(proxy_config::prefs::kProxyOverrideRules);
- #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
-   registry->RegisterIntegerPref(
-@@ -599,7 +599,7 @@ void PrefProxyConfigTrackerImpl::Registe
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
+     BUILDFLAG(IS_ANDROID)
+@@ -601,7 +601,7 @@
  void PrefProxyConfigTrackerImpl::RegisterProfilePrefs(
      PrefRegistrySimple* registry) {
    registry->RegisterDictionaryPref(proxy_config::prefs::kProxy,
@@ -1139,8 +1139,8 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +                                   ProxyConfigDictionary::CreateDirect());
    registry->RegisterBooleanPref(proxy_config::prefs::kUseSharedProxies, false);
    registry->RegisterListPref(proxy_config::prefs::kProxyOverrideRules);
- #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
-@@ -801,6 +801,7 @@ bool PrefProxyConfigTrackerImpl::PrefCon
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
+@@ -805,6 +805,7 @@
        if (proxy_dict.GetBypassList(&proxy_bypass)) {
          proxy_config.proxy_rules().bypass_rules.ParseFromString(proxy_bypass);
        }
@@ -1150,7 +1150,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
        return true;
 --- a/components/proxy_config/proxy_config_dictionary.cc
 +++ b/components/proxy_config/proxy_config_dictionary.cc
-@@ -30,6 +30,8 @@ const char kProxyPacMandatory[] = "pac_m
+@@ -30,6 +30,8 @@
  // String containing proxy bypass rules. For a specification of the
  // expected syntax see net::ProxyHostMatchingRules::ParseFromString().
  const char kProxyBypassList[] = "bypass_list";
@@ -1159,7 +1159,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  
  }  // namespace
  
-@@ -76,6 +78,14 @@ bool ProxyConfigDictionary::HasBypassLis
+@@ -76,6 +78,14 @@
    return dict_.Find(kProxyBypassList);
  }
  
@@ -1174,7 +1174,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  const base::DictValue& ProxyConfigDictionary::GetDictionary() const {
    return dict_;
  }
-@@ -83,13 +93,13 @@ const base::DictValue& ProxyConfigDictio
+@@ -83,13 +93,13 @@
  // static
  base::DictValue ProxyConfigDictionary::CreateDirect() {
    return CreateDictionary(ProxyPrefs::MODE_DIRECT, std::string(), false,
@@ -1190,7 +1190,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  }
  
  // static
-@@ -97,16 +107,17 @@ base::DictValue ProxyConfigDictionary::C
+@@ -97,16 +107,17 @@
      const std::string& pac_url,
      bool pac_mandatory) {
    return CreateDictionary(ProxyPrefs::MODE_PAC_SCRIPT, pac_url, pac_mandatory,
@@ -1211,7 +1211,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
    } else {
      return CreateDirect();
    }
-@@ -115,7 +126,7 @@ base::DictValue ProxyConfigDictionary::C
+@@ -115,7 +126,7 @@
  // static
  base::DictValue ProxyConfigDictionary::CreateSystem() {
    return CreateDictionary(ProxyPrefs::MODE_SYSTEM, std::string(), false,
@@ -1220,7 +1220,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  }
  
  // static
-@@ -124,7 +135,8 @@ base::DictValue ProxyConfigDictionary::C
+@@ -124,7 +135,8 @@
      const std::string& pac_url,
      bool pac_mandatory,
      const std::string& proxy_server,
@@ -1230,7 +1230,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
    base::DictValue dict;
    dict.Set(kProxyMode, base::Value(ProxyModeToString(mode)));
    if (!pac_url.empty()) {
-@@ -133,8 +145,10 @@ base::DictValue ProxyConfigDictionary::C
+@@ -133,8 +145,10 @@
    }
    if (!proxy_server.empty())
      dict.Set(kProxyServer, base::Value(proxy_server));
@@ -1244,7 +1244,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  
 --- a/components/proxy_config/proxy_config_dictionary.h
 +++ b/components/proxy_config/proxy_config_dictionary.h
-@@ -42,6 +42,7 @@ class PROXY_CONFIG_EXPORT ProxyConfigDic
+@@ -42,6 +42,7 @@
    bool GetProxyServer(std::string* out) const;
    bool GetBypassList(std::string* out) const;
    bool HasBypassList() const;
@@ -1252,7 +1252,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  
    const base::DictValue& GetDictionary() const;
  
-@@ -50,7 +51,8 @@ class PROXY_CONFIG_EXPORT ProxyConfigDic
+@@ -50,7 +51,8 @@
    static base::DictValue CreatePacScript(const std::string& pac_url,
                                           bool pac_mandatory);
    static base::DictValue CreateFixedServers(const std::string& proxy_server,
@@ -1262,7 +1262,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
    static base::DictValue CreateSystem();
  
    // Encodes the proxy server as "<url-scheme>=<proxy-scheme>://<proxy>".
-@@ -66,7 +68,8 @@ class PROXY_CONFIG_EXPORT ProxyConfigDic
+@@ -66,7 +68,8 @@
                                            const std::string& pac_url,
                                            bool pac_mandatory,
                                            const std::string& proxy_server,
@@ -1274,7 +1274,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  };
 --- a/components/proxy_config/proxy_policy_handler.cc
 +++ b/components/proxy_config/proxy_policy_handler.cc
-@@ -378,7 +378,7 @@ void ProxyPolicyHandler::ApplyPolicySett
+@@ -378,7 +378,7 @@
          set_proxy_pref_value(ProxyConfigDictionary::CreateFixedServers(
              server->GetString(), bypass_list && bypass_list->is_string()
                                       ? bypass_list->GetString()
@@ -1285,7 +1285,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      }
 --- a/extensions/browser/api/proxy/proxy_api_helpers.cc
 +++ b/extensions/browser/api/proxy/proxy_api_helpers.cc
-@@ -385,7 +385,7 @@ std::optional<base::DictValue> CreatePro
+@@ -385,7 +385,7 @@
          return std::nullopt;
        }
        return ProxyConfigDictionary::CreateFixedServers(proxy_rules_string,
@@ -1296,7 +1296,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
        return ProxyConfigDictionary::CreateSystem();
 --- a/net/features.gni
 +++ b/net/features.gni
-@@ -61,7 +61,7 @@ declare_args() {
+@@ -75,7 +75,7 @@
    # Bracketed URIs parsing is only available for debug builds.
    # TODO(crbug.com/365771838): Ensure tests are updated if needed if this
    # feature is changed at all.
@@ -1307,7 +1307,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
    # TODO(crbug.com/367400641): If flag is changed or removed, ensure all
 --- a/net/proxy_resolution/proxy_config.cc
 +++ b/net/proxy_resolution/proxy_config.cc
-@@ -134,7 +134,7 @@ void ProxyConfig::ProxyRules::ParseFromS
+@@ -134,7 +134,7 @@
              url_scheme, &single_proxies, ProxyServer::SCHEME_HTTP,
              allow_bracketed_proxy_chains, is_quic_allowed);
          type = Type::PROXY_LIST;
@@ -1316,7 +1316,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
        }
  
        // Trim whitespace off the url scheme.
-@@ -165,6 +165,57 @@ void ProxyConfig::ProxyRules::ParseFromS
+@@ -165,6 +165,57 @@
    }
  }
  
@@ -1376,7 +1376,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
    const ProxyList* proxy_server_list =
 --- a/net/proxy_resolution/proxy_config.h
 +++ b/net/proxy_resolution/proxy_config.h
-@@ -111,6 +111,9 @@ class NET_EXPORT ProxyConfig {
+@@ -111,6 +111,9 @@
      void ParseFromString(std::string_view proxy_rules,
                           bool allow_bracketed_proxy_chains = false,
                           bool is_quic_allowed = false);

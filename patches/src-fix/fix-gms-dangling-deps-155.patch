@@ -2,24 +2,22 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/components/fcm/android/BUILD.gn
 +++ b/components/fcm/android/BUILD.gn
-@@ -11,10 +11,6 @@ generate_jni("jni_headers") {
+@@ -11,9 +11,6 @@
  
  android_library("fcm_java") {
    deps = [
 -    "$google_play_services_package:google_firebase_firebase_common_java",
 -    "$google_play_services_package:google_firebase_firebase_installations_java",
--    "$google_play_services_package:google_firebase_firebase_messaging_java",
 -    "$google_play_services_package:google_play_services_tasks_java",
      "//base:base_java",
      "//build/android:build_java",
      "//third_party/androidx:androidx_annotation_annotation_java",
-@@ -35,10 +31,6 @@ robolectric_library("components_fcm_juni
+@@ -34,9 +31,6 @@
    ]
    deps = [
      ":fcm_java",
 -    "$google_play_services_package:google_firebase_firebase_common_java",
 -    "$google_play_services_package:google_firebase_firebase_installations_java",
--    "$google_play_services_package:google_firebase_firebase_messaging_java",
 -    "$google_play_services_package:google_play_services_tasks_java",
      "//base:base_java",
      "//base:base_junit_test_support",
@@ -143,42 +141,26 @@ author: bearinmindcat <bearincrypto@gmail.com>
  }
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -109,10 +109,6 @@ if (!limit_android_deps) {
-     preferred_dep = true
-     if (defined(playcore_app_update_target)) {
-       deps = [ playcore_app_update_target ]
--    } else {
--      deps = [
--        "//third_party/android_deps:com_google_android_play_app_update_java",
--      ]
-     }
+@@ -156,22 +156,6 @@
    }
  
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -186,25 +186,6 @@ template("define_autorolled_targets") {
- 
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
--    if (!defined(playcore_app_update_target)) {
--      android_aar_prebuilt("com_google_android_play_app_update_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_play_app_update/app-update.aar"
--        info_path = "autorolled/committed/libs/com_google_android_play_app_update/com_google_android_play_app_update.info"
--        enable_bytecode_checks = false
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (!defined(playcore_app_update_target)) {
+-    android_aar_prebuilt("com_google_android_play_app_update_java") {
+-      aar_path = "cipd/libs/com_google_android_play_app_update/app-update.aar"
+-      info_path = "committed/libs/com_google_android_play_app_update/com_google_android_play_app_update.info"
+-      enable_bytecode_checks = false
 -
--        # Target is swapped out when internal code is enabled. Please depend on
--        # //third_party/android_deps:playcore_app_update_java instead.
--        visibility = [ "//third_party/android_deps:*" ]
--        deps = [
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/android_deps:com_google_android_play_core_common_java",
--        ]
--      }
+-      # Target is swapped out when internal code is enabled. Please depend on
+-      # //third_party/android_deps:playcore_app_update_java instead.
+-      visibility = [ "//third_party/android_deps:*" ]
+-      deps = [
+-        ":com_google_android_play_core_common_java",
+-      ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
-     android_aar_prebuilt("com_google_ar_impress_java") {
-       aar_path = "autorolled/cipd/libs/com_google_ar_impress/impress.aar"
-       info_path = "autorolled/committed/libs/com_google_ar_impress/com_google_ar_impress.info"
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   android_aar_prebuilt("com_google_ar_impress_java") {
+     aar_path = "cipd/libs/com_google_ar_impress/impress.aar"
+     info_path =

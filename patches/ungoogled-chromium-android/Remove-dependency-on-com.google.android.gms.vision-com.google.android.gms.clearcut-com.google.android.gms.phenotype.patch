@@ -17,7 +17,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -322,8 +322,6 @@ if (_is_default_toolchain) {
+@@ -324,8 +324,6 @@
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
        "$google_play_services_package:google_play_services_tasks_java",
@@ -28,7 +28,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        "//base:process_launcher_java",
 --- a/services/BUILD.gn
 +++ b/services/BUILD.gn
-@@ -207,8 +207,6 @@ if (is_android) {
+@@ -204,8 +204,6 @@
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
        "$google_play_services_package:google_play_services_tasks_java",
@@ -37,7 +37,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        "//base:base_java",
        "//base:base_java_test_support",
        "//base:base_junit_test_support",
-@@ -249,8 +247,6 @@ if (is_android) {
+@@ -247,8 +245,6 @@
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -48,7 +48,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        "//mojo/public/java:base_java",
 --- a/services/shape_detection/BUILD.gn
 +++ b/services/shape_detection/BUILD.gn
-@@ -132,8 +132,6 @@ if (is_android) {
+@@ -135,8 +135,6 @@
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -392,7 +392,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
  import org.chromium.mojo.system.MojoException;
  import org.chromium.shape_detection.mojom.TextDetection;
  import org.chromium.shape_detection.mojom.TextDetectionResult;
-@@ -28,59 +16,16 @@ import org.chromium.shape_detection.mojo
+@@ -28,53 +16,12 @@
  public class TextDetectionImpl implements TextDetection {
      private static final String TAG = "TextDetectionImpl";
  
@@ -449,6 +449,15 @@ Subject: Remove dependency on com.google.android.gms.vision,
      }
  
      @Override
+@@ -84,13 +31,11 @@
+         // failure.
+         // TODO(crbug.com/556760835): Migrate to com.google.mlkit.vision.text to
+         // support async readiness checks and resolve once download completes.
+-        callback.call(mTextRecognizer.isOperational());
++        callback.call(false);
+     }
+ 
+     @Override
 -    public void close() {
 -        mTextRecognizer.release();
 -    }
@@ -456,7 +465,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
  
      @Override
      public void onConnectionError(MojoException e) {
-@@ -88,11 +33,7 @@ public class TextDetectionImpl implement
+@@ -98,12 +43,8 @@
      }
  
      public static @Nullable TextDetection create() {
@@ -470,81 +479,72 @@ Subject: Remove dependency on com.google.android.gms.vision,
 +        return null;
      }
  }
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -233,38 +233,6 @@ template("define_autorolled_targets") {
  
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_vision_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_vision/play-services-vision.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_vision/com_google_android_gms_play_services_vision.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_vision_common_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_vision_common_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_vision_common/play-services-vision-common.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_vision_common/com_google_android_gms_play_services_vision_common.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_clearcut_java",
--          "$google_play_services_package:google_play_services_flags_java",
--          "$google_play_services_package:google_play_services_phenotype_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
-     if (!defined(material_design_target)) {
-       android_aar_prebuilt("com_google_android_material_material_java") {
-         aar_path = "autorolled/cipd/libs/com_google_android_material_material/material.aar"
-@@ -994,30 +962,6 @@ template("define_autorolled_targets") {
-     }
+
+--- a/third_party/android_deps/BUILD.gn
++++ b/third_party/android_deps/BUILD.gn
+@@ -190,31 +190,6 @@
+   }
  
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_clearcut_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_clearcut/play-services-clearcut.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_clearcut/com_google_android_gms_play_services_clearcut.info"
--        enable_bytecode_checks = false
--
--        # To remove visibility constraint, add this dependency to
--        # //third_party/android_deps/autorolled/build.gradle.template
--        visibility = [
--          ":*",
--          "//third_party/androidx:*",
--        ]
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_phenotype_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/androidx:androidx_core_core_java",
--        ]
--      }
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_vision_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_vision/play-services-vision.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_vision/com_google_android_gms_play_services_vision.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        "$google_play_services_package:google_play_services_vision_common_java",
+-      ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
-     if (google_play_services_package == "//third_party/android_deps") {
-       android_aar_prebuilt("google_play_services_cloud_messaging_java") {
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_vision_common_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_vision_common/play-services-vision-common.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_vision_common/com_google_android_gms_play_services_vision_common.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        "$google_play_services_package:google_play_services_clearcut_java",
+-        "$google_play_services_package:google_play_services_phenotype_java",
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   if (!defined(material_design_target)) {
+     android_aar_prebuilt("com_google_android_material_material_java") {
+       aar_path = "cipd/libs/com_google_android_material_material/material.aar"
+@@ -906,26 +881,6 @@
+   }
+ 
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_clearcut_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_clearcut/play-services-clearcut.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_clearcut/com_google_android_gms_play_services_clearcut.info"
+-      enable_bytecode_checks = false
+-
+-      # To remove visibility constraint, add this dependency to
+-      # //third_party/android_deps/build.gradle.template
+-      visibility = [
+-        ":*",
+-        "//third_party/androidx:*",
+-      ]
+-      deps = [
+-        "$google_play_services_package:google_play_services_phenotype_java",
+-        "//third_party/androidx:androidx_core_core_java",
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   if (google_play_services_package == "//third_party/android_deps") {
+     android_aar_prebuilt("google_play_services_cloud_messaging_java") {
+       aar_path = "cipd/libs/com_google_android_gms_play_services_cloud_messaging/play-services-cloud-messaging.aar"
 --- a/third_party/cardboard/BUILD.gn
 +++ b/third_party/cardboard/BUILD.gn
-@@ -53,8 +53,6 @@ android_library("cardboard_java") {
+@@ -53,8 +53,6 @@
      ":cardboard_resources",
      "$google_play_services_package:google_play_services_base_java",
      "$google_play_services_package:google_play_services_basement_java",

@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/components/signin/internal/identity_manager/profile_oauth2_token_service_delegate_android.cc
 +++ b/components/signin/internal/identity_manager/profile_oauth2_token_service_delegate_android.cc
-@@ -251,7 +251,9 @@ void ProfileOAuth2TokenServiceDelegateAn
+@@ -246,7 +246,9 @@
    // should always be true, as `SigninManagerImpl depends on IdentityManager,
    // which in turn triggers loading tokens in its creation process. This check
    // ensures that this invariant doesn't change in the future.

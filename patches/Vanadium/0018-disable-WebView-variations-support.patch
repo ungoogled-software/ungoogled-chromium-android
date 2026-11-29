@@ -6,13 +6,13 @@ author: bearinmindcat <bearincrypto@gmail.com>
 date: Mon, 12 Oct 2026
 
 ---
- android_webview/glue/java/src/com/android/webview/chromium/WebViewChromiumAwInit.java          |    7 -------
- android_webview/glue/java/src/com/android/webview/chromium/WebViewChromiumFactoryProvider.java |    4 ----
- 2 files changed, 11 deletions(-)
+...rc/com/android/webview/chromium/WebViewChromiumFactoryProvider.java | 3 ---
+...oid_webview/java/src/org/chromium/android_webview/StartupTasks.java | 6 ------
+2 files changed, 9 deletions(-)
 
 --- a/android_webview/glue/java/src/com/android/webview/chromium/WebViewChromiumFactoryProvider.java
 +++ b/android_webview/glue/java/src/com/android/webview/chromium/WebViewChromiumFactoryProvider.java
-@@ -75,7 +75,6 @@ import org.chromium.android_webview.comm
+@@ -67,7 +67,6 @@
  import org.chromium.android_webview.common.WebViewCachedFlags;
  import org.chromium.android_webview.metrics.AwMetricsServiceClient;
  import org.chromium.android_webview.safe_mode.BrowserSafeModeActionList;
@@ -20,7 +20,7 @@ date: Mon, 12 Oct 2026
  import org.chromium.base.AconfigFlaggedApiDelegate;
  import org.chromium.base.ApkInfo;
  import org.chromium.base.BaseFeatures;
-@@ -718,8 +717,6 @@ public class WebViewChromiumFactoryProvi
+@@ -735,8 +734,6 @@
              // This must happen after pref value has been read and SafeMode setup has completed.
              setupStartupTasksRunMode(androidXConfig);
  
@@ -31,7 +31,7 @@ date: Mon, 12 Oct 2026
                      && !WebViewCachedFlags.get()
 --- a/android_webview/java/src/org/chromium/android_webview/StartupTasks.java
 +++ b/android_webview/java/src/org/chromium/android_webview/StartupTasks.java
-@@ -24,7 +24,6 @@ import org.chromium.android_webview.metr
+@@ -24,7 +24,6 @@
  import org.chromium.android_webview.policy.AwPolicyProvider;
  import org.chromium.android_webview.safe_browsing.AwSafeBrowsingConfigHelper;
  import org.chromium.android_webview.supervised_user.AwSupervisedUserUrlClassifier;
@@ -39,7 +39,7 @@ date: Mon, 12 Oct 2026
  import org.chromium.base.ApkInfo;
  import org.chromium.base.CommandLine;
  import org.chromium.base.ContextUtils;
-@@ -97,11 +96,6 @@ public final class StartupTasks {
+@@ -95,11 +94,6 @@
          // to use them.
  
          delegate.configureChildProcessLauncher();

@@ -113,24 +113,22 @@ Subject: Remove dependency on com.google.android.play
 +        onComplete.run();
      }
  }
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -222,18 +222,6 @@ template("define_autorolled_targets") {
+--- a/third_party/android_deps/BUILD.gn
++++ b/third_party/android_deps/BUILD.gn
+@@ -188,16 +188,6 @@
+   }
  
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
--    android_aar_prebuilt("com_google_android_play_review_java") {
--      aar_path =
--          "autorolled/cipd/libs/com_google_android_play_review/review.aar"
--      info_path = "autorolled/committed/libs/com_google_android_play_review/com_google_android_play_review.info"
--      enable_bytecode_checks = false
--      deps = [
--        "//third_party/android_deps:com_google_android_play_core_common_java",
--      ]
--    }
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  android_aar_prebuilt("com_google_android_play_review_java") {
+-    aar_path = "cipd/libs/com_google_android_play_review/review.aar"
+-    info_path = "committed/libs/com_google_android_play_review/com_google_android_play_review.info"
+-    enable_bytecode_checks = false
+-    deps = [
+-      ":com_google_android_play_core_common_java",
+-    ]
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
-     android_aar_prebuilt("com_google_ar_impress_java") {
-       aar_path = "autorolled/cipd/libs/com_google_ar_impress/impress.aar"
-       info_path = "autorolled/committed/libs/com_google_ar_impress/com_google_ar_impress.info"
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   android_aar_prebuilt("com_google_ar_impress_java") {
+     aar_path = "cipd/libs/com_google_ar_impress/impress.aar"
+     info_path =

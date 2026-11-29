@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/components/signin/internal/identity_manager/primary_account_manager.cc
 +++ b/components/signin/internal/identity_manager/primary_account_manager.cc
-@@ -222,6 +222,8 @@ PrimaryAccountManager::~PrimaryAccountMa
+@@ -222,6 +222,8 @@
  
  // static
  void PrimaryAccountManager::RegisterProfilePrefs(PrefRegistrySimple* registry) {
@@ -13,9 +13,9 @@ author: bearinmindcat <bearincrypto@gmail.com>
  // static
 --- a/components/signin/public/base/signin_prefs.cc
 +++ b/components/signin/public/base/signin_prefs.cc
-@@ -37,6 +37,8 @@ SigninPrefs::~SigninPrefs() = default;
- void SigninPrefs::RegisterProfilePrefs(PrefRegistrySimple* registry) {
-   registry->RegisterDictionaryPref(kSigninAccountPrefs);
+@@ -31,6 +31,8 @@
+   SigninPrefsAccessor::RegisterProfilePrefs(registry,
+                                             base::PassKey<SigninPrefs>());
    registry->RegisterIntegerPref(kAccountMetricsNextUnassignedId, 0);
 +  registry->RegisterIntegerPref("signin.history_sync.successive_decline_count", 0);
 +  registry->RegisterInt64Pref("signin.history_sync.last_declined_timestamp", 0);

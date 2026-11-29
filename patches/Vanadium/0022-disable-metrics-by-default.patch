@@ -4,12 +4,12 @@ Date: Thu, 24 Nov 2016 11:41:00 -0500
 Subject: [PATCH 22/78] disable metrics by default
 
 ---
- .../browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java |    2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+...e/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java | 2 +-
+1 file changed, 1 insertion(+), 1 deletion(-)
 
 --- a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java
 +++ b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java
-@@ -346,7 +346,7 @@ public class FullscreenSigninMediator
+@@ -360,7 +360,7 @@
                              ? mForcedSigninStatusProvider.showForcedSigninScreen()
                              : TokenHolder.INVALID_TOKEN;
          } else {

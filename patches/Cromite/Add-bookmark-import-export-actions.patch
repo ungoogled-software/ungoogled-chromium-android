@@ -109,10 +109,9 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      }
 --- a/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
-@@ -31,6 +31,7 @@ import org.chromium.build.annotations.Nu
+@@ -31,5 +31,6 @@ import org.chromium.build.annotations.Nu
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.R;
- import org.chromium.chrome.browser.RecentlyClosedEntriesManager;
 +import org.chromium.chrome.browser.app.ChromeActivity;
  import org.chromium.chrome.browser.app.download.home.DownloadPage;
  import org.chromium.chrome.browser.back_press.BackPressManager;
@@ -155,7 +154,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
              mBrowserControlsManager = browserControlsManager;
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -870,6 +870,13 @@ source_set("core") {
+@@ -1040,4 +1040,11 @@ source_set("core") {
      "universal_web_contents_observers.cc",
    ]
  
@@ -166,9 +165,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +    ]
 +  }
 +
-   configs += [
-     "//build/config/compiler:wexit_time_destructors",
-     "//build/config:precompiled_headers",
+   configs += [ "//build/config:precompiled_headers" ]
 --- a/chrome/browser/bookmarks/android/BUILD.gn
 +++ b/chrome/browser/bookmarks/android/BUILD.gn
 @@ -167,6 +167,7 @@ android_library("java") {
@@ -1191,7 +1188,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 +  if (bookmarks.empty())
 +    return;
 +
-   DCHECK(model->loaded());
+   CHECK(model->loaded(), base::NotFatalUntil::M161);
  
    // If the bookmark bar is currently empty, we should import directly to it.
 --- a/chrome/browser/importer/profile_writer.h

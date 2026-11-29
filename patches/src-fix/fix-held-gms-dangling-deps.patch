@@ -1,28 +1,44 @@
 author: bearinmindcat <bearincrypto@gmail.com>
 
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -268,7 +268,6 @@ template("define_autorolled_targets") {
-         deps = [
-           "$google_play_services_package:google_play_services_base_java",
-           "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_flags_java",
-           "$google_play_services_package:google_play_services_tasks_java",
-           "//third_party/androidx:androidx_core_core_java",
-           "//third_party/androidx:androidx_mediarouter_mediarouter_java",
-@@ -368,7 +367,6 @@ template("define_autorolled_targets") {
-         deps = [
-           "$google_play_services_package:google_play_services_base_java",
-           "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_stats_java",
-           "$google_play_services_package:google_play_services_tasks_java",
-           "//third_party/androidx:androidx_collection_collection_java",
-           "//third_party/androidx:androidx_core_core_java",
-@@ -708,7 +706,6 @@ template("define_autorolled_targets") {
-           "$google_play_services_package:google_play_services_base_java",
-           "$google_play_services_package:google_play_services_basement_java",
-           "$google_play_services_package:google_play_services_cloud_messaging_java",
--          "$google_play_services_package:google_play_services_stats_java",
-           "$google_play_services_package:google_play_services_tasks_java",
-           "//third_party/android_deps:com_google_errorprone_error_prone_annotations_java",
-           "//third_party/androidx:androidx_annotation_annotation_java",
+--- a/third_party/android_deps/BUILD.gn
++++ b/third_party/android_deps/BUILD.gn
+@@ -233,7 +233,6 @@
+       deps = [
+         "$google_play_services_package:google_play_services_base_java",
+         "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_flags_java",
+         "$google_play_services_package:google_play_services_tasks_java",
+         "//third_party/android_deps:kotlin_stdlib_java",
+         "//third_party/androidx:androidx_core_core_java",
+@@ -296,7 +295,6 @@
+         "$google_play_services_package:google_play_services_base_java",
+         "$google_play_services_package:google_play_services_basement_java",
+         "$google_play_services_package:google_play_services_iid_java",
+-        "$google_play_services_package:google_play_services_stats_java",
+         "//third_party/androidx:androidx_collection_collection_java",
+         "//third_party/androidx:androidx_core_core_java",
+         "//third_party/androidx:androidx_legacy_legacy_support_core_utils_java",
+@@ -328,7 +326,6 @@
+       deps = [
+         "$google_play_services_package:google_play_services_base_java",
+         "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_stats_java",
+         "$google_play_services_package:google_play_services_tasks_java",
+         "//third_party/androidx:androidx_collection_collection_java",
+         "//third_party/androidx:androidx_core_core_java",
+@@ -416,7 +413,6 @@
+         "$google_play_services_package:google_play_services_base_java",
+         "$google_play_services_package:google_play_services_basement_java",
+         "$google_play_services_package:google_play_services_clearcut_java",
+-        "$google_play_services_package:google_play_services_flags_java",
+         "$google_play_services_package:google_play_services_phenotype_java",
+       ]
+     }
+@@ -648,7 +644,6 @@
+         "$google_play_services_package:google_play_services_base_java",
+         "$google_play_services_package:google_play_services_basement_java",
+         "$google_play_services_package:google_play_services_cloud_messaging_java",
+-        "$google_play_services_package:google_play_services_stats_java",
+         "$google_play_services_package:google_play_services_tasks_java",
+         "//third_party/android_deps:kotlin_stdlib_java",
+         "//third_party/androidx:androidx_annotation_annotation_java",

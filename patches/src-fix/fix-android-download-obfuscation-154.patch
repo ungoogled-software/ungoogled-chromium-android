@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/chrome/browser/download/chrome_download_manager_delegate.cc
 +++ b/chrome/browser/download/chrome_download_manager_delegate.cc
-@@ -1189,7 +1189,8 @@ bool ChromeDownloadManagerDelegate::Shou
+@@ -1238,7 +1238,8 @@
  
  bool ChromeDownloadManagerDelegate::ShouldObfuscateDownload(
      download::DownloadItem* item) {

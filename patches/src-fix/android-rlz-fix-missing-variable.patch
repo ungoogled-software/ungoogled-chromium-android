@@ -2,12 +2,12 @@ description: fix a missing variable
 author: Wengling Chen <feiyu2817@gmail.com>
 
 ---
- chrome/browser/android/rlz/rlz_ping_handler.cc |    2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+chrome/browser/android/rlz/rlz_ping_handler.cc | 2 +-
+1 file changed, 1 insertion(+), 1 deletion(-)
 
 --- a/chrome/browser/android/rlz/rlz_ping_handler.cc
 +++ b/chrome/browser/android/rlz/rlz_ping_handler.cc
-@@ -69,7 +69,7 @@ void RlzPingHandler::Ping(const std::str
+@@ -71,7 +71,7 @@
    DCHECK_EQ(id.length(), 50u);
  
    GURL request_url(base::StringPrintf(
