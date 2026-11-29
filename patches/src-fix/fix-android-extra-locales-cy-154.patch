@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/components/omnibox/resources/BUILD.gn
 +++ b/components/omnibox/resources/BUILD.gn
-@@ -14,9 +14,6 @@ grit_strings("omnibox_pedal_synonyms") {
+@@ -14,9 +14,6 @@
          "ur",
          "nb",
        ]
@@ -14,7 +14,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
        "es-MX",
 --- a/components/strings/BUILD.gn
 +++ b/components/strings/BUILD.gn
-@@ -145,9 +145,6 @@ grit_strings("components_locale_settings
+@@ -145,9 +145,6 @@
                     "en-XA",
                     "ur",
                   ]

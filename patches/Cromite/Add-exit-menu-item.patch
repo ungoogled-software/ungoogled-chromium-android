@@ -29,15 +29,13 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  /**
   * This is the main activity for ChromeMobile when not running in document mode. All the tabs are
   * accessible via a chrome specific tab switching UI.
-@@ -4705,6 +4707,8 @@ public class ChromeTabbedActivity extend
-                     .closeTabs(
-                             TabClosureParams.closeTab(currentTab).build(), /* allowDialog= */ true);
-             RecordUserAction.record("MobileTabClosed");
+@@ -4826,4 +4826,6 @@ public class ChromeTabbedActivity extend
+                     .createNewTab(params, TabLaunchType.FROM_CHROME_UI, currentTab);
+             RecordUserAction.record("MobileMenuChromeWebstore");
 +        } else if (id == R.id.exit_id) {
 +            ApplicationLifetime.terminate(false);
          } else if (id == R.id.close_all_tabs_menu_id) {
              boolean allowUndo = TabClosureParamsUtils.shouldAllowUndo(triggeringMotion);
- 
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 @@ -79,6 +79,7 @@ import org.chromium.build.annotations.Re

@@ -128,14 +128,14 @@ Subject: Remove dependency on
      "//chrome/browser/lifetime/android:java",
 --- a/chrome/browser/omaha/android/BUILD.gn
 +++ b/chrome/browser/omaha/android/BUILD.gn
-@@ -29,7 +29,6 @@ android_library("java") {
+@@ -33,7 +33,6 @@
    ]
    deps = [
      ":update_proto_java",
 -    "$google_play_services_package:google_play_services_base_java",
+     "$google_play_services_package:google_play_services_tasks_java",
      "//base:base_java",
      "//base:base_shared_preferences_java",
-     "//base:service_loader_java",
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
 @@ -16,8 +16,6 @@ import android.text.TextUtils;
@@ -661,254 +661,157 @@ Subject: Remove dependency on
  }
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -93,8 +93,6 @@ if (!limit_android_deps) {
-       sources =
-           [ "util/org/chromium/gms/ChromiumPlayServicesAvailability.java" ]
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "//base:resetters_java",
-       ]
-     }
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -146,93 +146,6 @@ template("define_autorolled_targets") {
+@@ -117,79 +117,6 @@
+   }
  
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_base_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_base/play-services-base.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_base/com_google_android_gms_play_services_base.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/androidx:androidx_collection_collection_java",
--          "//third_party/androidx:androidx_core_core_java",
--          "//third_party/androidx:androidx_fragment_fragment_java",
--        ]
--      }
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_base_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_base/play-services-base.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_base/com_google_android_gms_play_services_base.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        "//third_party/androidx:androidx_collection_collection_java",
+-        "//third_party/androidx:androidx_core_core_java",
+-        "//third_party/androidx:androidx_fragment_fragment_java",
+-      ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_basement_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_basement/play-services-basement.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_basement/com_google_android_gms_play_services_basement.info"
--        enable_bytecode_checks = false
--        deps = [
--          "//third_party/androidx:androidx_collection_collection_java",
--          "//third_party/androidx:androidx_core_core_java",
--          "//third_party/androidx:androidx_fragment_fragment_java",
--        ]
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_basement_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_basement/play-services-basement.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_basement/com_google_android_gms_play_services_basement.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        "//third_party/androidx:androidx_collection_collection_java",
+-        "//third_party/androidx:androidx_core_core_java",
+-        "//third_party/androidx:androidx_fragment_fragment_java",
+-      ]
 -
--        jar_excluded_patterns = []
--        if (!enable_java_asserts) {
--          # Omit the file since we use our own copy.
--          jar_excluded_patterns +=
--              [ "com/google/android/gms/common/internal/Preconditions.class" ]
--          deps += [ "//third_party/android_deps/local_modifications/preconditions:gms_stub_preconditions_java" ]
--        }
--
--        # https://crbug.com/989505
--        jar_excluded_patterns += [ "META-INF/proguard/*" ]
+-      jar_excluded_patterns = []
+-      if (!enable_java_asserts) {
+-        # Omit the file since we use our own copy.
+-        jar_excluded_patterns +=
+-            [ "com/google/android/gms/common/internal/Preconditions.class" ]
+-        deps += [ "//third_party/android_deps/local_modifications/preconditions:gms_stub_preconditions_java" ]
 -      }
--    }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_identity_credentials_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_identity_credentials/play-services-identity-credentials.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/kotlin_stdlib:kotlin_stdlib_java",
--        ]
--      }
+-      # https://crbug.com/989505
+-      jar_excluded_patterns += [ "META-INF/proguard/*" ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_tasks_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_tasks/play-services-tasks.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_tasks/com_google_android_gms_play_services_tasks.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_basement_java",
--        ]
--      }
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_identity_credentials_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_identity_credentials/play-services-identity-credentials.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        "//third_party/android_deps:kotlin_stdlib_java",
+-      ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_time_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_time/play-services-time.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_time/com_google_android_gms_play_services_time.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--        ]
--      }
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_tasks_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_tasks/play-services-tasks.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_tasks/com_google_android_gms_play_services_tasks.info"
+-      enable_bytecode_checks = false
+-      deps =
+-          [ "$google_play_services_package:google_play_services_basement_java" ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
-     if (!defined(material_design_target)) {
-       android_aar_prebuilt("com_google_android_material_material_java") {
-         aar_path = "autorolled/cipd/libs/com_google_android_material_material/material.aar"
-@@ -302,8 +215,6 @@ template("define_autorolled_targets") {
-         # Please depend on //third_party/android_deps:playcore_java instead.
-         visibility = [ "//third_party/android_deps:*" ]
-         deps = [
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
-           "//third_party/android_deps:com_google_android_play_core_common_java",
-         ]
-       }
-@@ -317,8 +228,6 @@ template("define_autorolled_targets") {
-       info_path = "autorolled/committed/libs/com_google_android_play_review/com_google_android_play_review.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_basement_java",
--        "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:com_google_android_play_core_common_java",
-       ]
-     }
-@@ -445,9 +354,6 @@ template("define_autorolled_targets") {
-         info_path = "autorolled/committed/libs/com_google_mlkit_common/com_google_mlkit_common.info"
-         enable_bytecode_checks = false
-         deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
-           "//third_party/androidx:androidx_appcompat_appcompat_java",
-           "//third_party/androidx:androidx_core_core_java",
-         ]
-@@ -462,7 +368,6 @@ template("define_autorolled_targets") {
-         info_path = "autorolled/committed/libs/com_google_mlkit_genai_common/com_google_mlkit_genai_common.info"
-         enable_bytecode_checks = false
-         deps = [
--          "$google_play_services_package:google_play_services_basement_java",
-           "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
-           "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_guava_java",
-           "//third_party/kotlin_stdlib:kotlin_stdlib_java",
-@@ -478,8 +383,6 @@ template("define_autorolled_targets") {
-         info_path = "autorolled/committed/libs/com_google_mlkit_genai_prompt/com_google_mlkit_genai_prompt.info"
-         enable_bytecode_checks = false
-         deps = [
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
-           "//third_party/android_deps:com_google_mlkit_common_java",
-           "//third_party/android_deps:com_google_mlkit_genai_common_java",
-           "//third_party/android_deps:com_google_mlkit_genai_schema_java",
-@@ -963,51 +866,6 @@ template("define_autorolled_targets") {
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_time_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_time/play-services-time.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_time/com_google_android_gms_play_services_time.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   if (!defined(material_design_target)) {
+     android_aar_prebuilt("com_google_android_material_material_java") {
+       aar_path = "cipd/libs/com_google_android_material_material/material.aar"
+@@ -881,43 +808,6 @@
+   }
  
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_cloud_messaging_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_cloud_messaging/play-services-cloud-messaging.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_cloud_messaging/com_google_android_gms_play_services_cloud_messaging.info"
--        enable_bytecode_checks = false
--
--        # To remove visibility constraint, add this dependency to
--        # //third_party/android_deps/autorolled/build.gradle.template
--        visibility = [
--          ":*",
--          "//third_party/androidx:*",
--        ]
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_phenotype_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_phenotype/play-services-phenotype.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_phenotype/com_google_android_gms_play_services_phenotype.info"
--        enable_bytecode_checks = false
--
--        # To remove visibility constraint, add this dependency to
--        # //third_party/android_deps/autorolled/build.gradle.template
--        visibility = [
--          ":*",
--          "//third_party/androidx:*",
--        ]
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/androidx:androidx_core_core_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
-     android_aar_prebuilt("com_google_android_play_core_common_java") {
-       aar_path = "autorolled/cipd/libs/com_google_android_play_core_common/core-common.aar"
-       info_path = "autorolled/committed/libs/com_google_android_play_core_common/com_google_android_play_core_common.info"
-@@ -1101,7 +959,6 @@ template("define_autorolled_targets") {
-           "//third_party/androidx:*",
-         ]
-         deps = [
--          "$google_play_services_package:google_play_services_tasks_java",
-         ]
-       }
-     }
-@@ -1122,7 +979,6 @@ template("define_autorolled_targets") {
-           "//third_party/androidx:*",
-         ]
-         deps = [
--          "$google_play_services_package:google_play_services_basement_java",
-         ]
-       }
-     }
-@@ -1775,29 +1631,6 @@ template("define_autorolled_targets") {
-     }
- 
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    java_prebuilt(
--        "org_jetbrains_kotlinx_kotlinx_coroutines_play_services_java") {
--      jar_path = "autorolled/cipd/libs/org_jetbrains_kotlinx_kotlinx_coroutines_play_services/kotlinx-coroutines-play-services.jar"
--      output_name = "org_jetbrains_kotlinx_kotlinx_coroutines_play_services"
--      supports_android = true
--      requires_android = true
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_cloud_messaging_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_cloud_messaging/play-services-cloud-messaging.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_cloud_messaging/com_google_android_gms_play_services_cloud_messaging.info"
 -      enable_bytecode_checks = false
 -
 -      # To remove visibility constraint, add this dependency to
--      # //third_party/android_deps/autorolled/build.gradle.template
+-      # //third_party/android_deps/build.gradle.template
 -      visibility = [
 -        ":*",
 -        "//third_party/androidx:*",
 -      ]
 -      deps = [
--        "$google_play_services_package:google_play_services_tasks_java",
--        "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
--        "//third_party/kotlin_stdlib:kotlin_stdlib_java",
 -      ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
-     java_group("org_jetbrains_kotlinx_kotlinx_coroutines_test_java") {
-       # To remove visibility constraint, add this dependency to
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_phenotype_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_phenotype/play-services-phenotype.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_phenotype/com_google_android_gms_play_services_phenotype.info"
+-      enable_bytecode_checks = false
+-
+-      # To remove visibility constraint, add this dependency to
+-      # //third_party/android_deps/build.gradle.template
+-      visibility = [
+-        ":*",
+-        "//third_party/androidx:*",
+-      ]
+-      deps = [
+-        "//third_party/androidx:androidx_core_core_java",
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   android_aar_prebuilt("com_google_android_play_core_common_java") {
+     aar_path = "cipd/libs/com_google_android_play_core_common/core-common.aar"
+     info_path = "committed/libs/com_google_android_play_core_common/com_google_android_play_core_common.info"
+@@ -1617,26 +1507,6 @@
+   }
+ 
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  java_prebuilt("org_jetbrains_kotlinx_kotlinx_coroutines_play_services_java") {
+-    jar_path = "cipd/libs/org_jetbrains_kotlinx_kotlinx_coroutines_play_services/kotlinx-coroutines-play-services.jar"
+-    output_name = "org_jetbrains_kotlinx_kotlinx_coroutines_play_services"
+-    supports_android = true
+-    requires_android = true
+-    enable_bytecode_checks = false
+-
+-    # To remove visibility constraint, add this dependency to
+-    # //third_party/android_deps/build.gradle.template
+-    visibility = [
+-      ":*",
+-      "//third_party/androidx:*",
+-    ]
+-    deps = [
+-      ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+-      "//third_party/android_deps:kotlin_stdlib_java",
+-    ]
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   java_group("org_jetbrains_kotlinx_kotlinx_coroutines_test_java") {
+     # To remove visibility constraint, add this dependency to
+     # //third_party/android_deps/build.gradle.template
 --- a/third_party/android_deps/local_modifications/preconditions/javatests/BUILD.gn
 +++ b/third_party/android_deps/local_modifications/preconditions/javatests/BUILD.gn
 @@ -8,7 +8,6 @@ android_library("javatests") {

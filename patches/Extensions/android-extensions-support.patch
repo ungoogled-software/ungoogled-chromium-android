@@ -16,17 +16,6 @@ date: Wed, 28 Oct 2026
          # For Android Desktop x64, orderfile is disabled, see
          # https://crbug.com/422005929.
          webview_orderfile_path = ""
---- a/base/allocator/partition_alloc_features.cc
-+++ b/base/allocator/partition_alloc_features.cc
-@@ -191,7 +191,7 @@ BASE_FEATURE_ENUM_PARAM(BackupRefPtrEnab
-                         &kPartitionAllocBackupRefPtr,
-                         kPAFeatureEnabledProcessesStr,
- // Exception for IS_DESKTOP_ANDROID approved in crbug.com/482155132.
--#if BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
-                         BackupRefPtrEnabledProcesses::kNonRenderer,
- #else
-                         BackupRefPtrEnabledProcesses::kAllProcesses,
 --- a/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn
 +++ b/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn
 @@ -189,6 +189,8 @@ pa_buildflag_header("buildflags") {
@@ -205,24 +194,15 @@ date: Wed, 28 Oct 2026
  #else
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -1021,7 +1021,7 @@ if (_is_default_toolchain) {
-       "//components/visited_url_ranking/internal:internal_java",
-     ]
+@@ -2418,7 +2418,7 @@
+       ]
+     }
  
 -    if (is_desktop_android) {
 +    if (is_desktop_android_thorium) {
        deps += [
-         "//chrome/browser/ui/android/extensions/side_panel/internal:java",
-         "//chrome/browser/ui/android/extensions/windowing/internal:java",
-@@ -2461,7 +2461,7 @@ if (_is_default_toolchain) {
-       "//components/embedder_support/android:virtual_structure_javatests",
-     ]
- 
--    if (is_desktop_android) {
-+    if (is_desktop_android_thorium) {
-       deps += [
-         "//chrome/browser/ui/android/extensions/windowing/internal:javatests",
- 
+         # TODO(crbug.com/473636857): Include in normal builds once all Android
+         # support is finished.
 --- a/chrome/android/chrome_public_apk_tmpl.gni
 +++ b/chrome/android/chrome_public_apk_tmpl.gni
 @@ -42,7 +42,7 @@ default_chrome_public_jinja_variables =
@@ -301,10 +281,10 @@ date: Wed, 28 Oct 2026
                                  .AUTOFILL_ANDROID_KEYBOARD_ACCESSORY_DYNAMIC_POSITIONING)) {
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/vertical_tabs/TabVerticalViewBinder.java
-@@ -329,8 +329,8 @@ class TabVerticalViewBinder {
+@@ -349,8 +349,8 @@
                          && actionButton != null
                          && actionData != null
-                         && (isIconCompact
+                         && (showIconOnly
 -                                ? (isSelected && (!DeviceInfo.isDesktop() || isHovered))
 -                                : (!DeviceInfo.isDesktop() || isSelected || isHovered));
 +                                ? (isSelected && (!DeviceInfo.isDesktopFalse() || isHovered))
@@ -791,16 +771,7 @@ date: Wed, 28 Oct 2026
      private ListItem buildPrintItem(Tab currentTab) {
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-@@ -860,7 +860,7 @@ public class TabbedRootUiCoordinator ext
-         maybeShowPromosOnForeground();
- 
-         mCrossDeviceSettingImporter =
--                DeviceInfo.isDesktop()
-+                ((true))
-                         ? null
-                         : new CrossDeviceSettingImporter(
-                                 activityLifecycleDispatcher,
-@@ -1349,7 +1349,7 @@ public class TabbedRootUiCoordinator ext
+@@ -1348,7 +1348,7 @@
                                  // minimize the Chrome app.
                                  if (ChromeFeatureList.sBackGestureReflectsDesktopBehavior
                                                  .isEnabled()
@@ -809,6 +780,15 @@ date: Wed, 28 Oct 2026
                                      return ActionType.NONE;
                                  }
                                  if (TabAssociatedApp.isOpenedFromExternalApp(tab)) {
+@@ -1606,7 +1606,7 @@
+             }
+         }
+         mCrossDeviceSettingImporter =
+-                DeviceInfo.isDesktop() || !CrossDeviceSettingImporter.shouldCreateImporter()
++                ((true)) || !CrossDeviceSettingImporter.shouldCreateImporter()
+                         ? null
+                         : new CrossDeviceSettingImporter(
+                                 mActivityLifecycleDispatcher,
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToChromeUtil.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToChromeUtil.java
 @@ -128,7 +128,7 @@ public final class ReturnToChromeUtil {
@@ -844,10 +824,10 @@ date: Wed, 28 Oct 2026
              mLinkHoverStatusBarCoordinator =
 --- a/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebApkInstallService.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebApkInstallService.java
-@@ -88,7 +88,7 @@ public class WebApkInstallService {
-             @Nullable Tab originatingTab,
+@@ -90,7 +90,7 @@
              String webApkPackage,
-             String url) {
+             String url,
+             String scope) {
 -        if (!DeviceInfo.isDesktop()) return;
 +        if (!DeviceInfo.isDesktopFalse()) return;
  
@@ -875,51 +855,33 @@ date: Wed, 28 Oct 2026
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON_16" file="google_chrome/webstore_icon_16.png" />
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1393,7 +1393,7 @@ source_set("core") {
+@@ -1659,7 +1659,7 @@
      ]
    }
  
 -  if (!is_android || is_desktop_android) {
 +  if (!is_android || is_desktop_android_thorium) {
      deps += [
+       "//chrome/browser/ui/webui/ai_overlay_dialog",
        "//chrome/browser/ui/webui/discards",
-       "//ui/webui/resources/cr_components/color_change_listener:mojom",
-@@ -3156,7 +3156,7 @@ source_set("browser") {
+@@ -3925,7 +3925,7 @@
+       "//chrome/browser/webshare:impl",
      ]
    }
- 
 -  if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android) {
 +  if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android_thorium) {
-     deps += [ "//chrome/browser/ui/webui/ai_overlay_dialog:impl" ]
-   }
- 
-@@ -3293,7 +3293,7 @@ source_set("browser") {
+     public_deps += [
+       "//chrome/browser/ui/webui/ai_overlay_dialog:mojo_bindings",
+       "//chrome/browser/ui/webui/discards:mojo_bindings",
+@@ -4119,7 +4119,7 @@
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.
 -  if (enable_desktop_android_extensions) {
 +  if (enable_desktop_android_extensions_thorium) {
-     deps += [ "//chrome/browser/ui/android/extensions" ]
-   }
- 
-@@ -3651,7 +3651,7 @@ group("browser_generated_files") {
-       "//chrome/browser/ui/webui/side_panel/customize_chrome:mojo_bindings",
-     ]
-   }
--  if (!is_android || is_desktop_android) {
-+  if (!is_android || is_desktop_android_thorium) {
-     public_deps += [ "//chrome/browser/ui/webui/discards:mojo_bindings" ]
-   }
- 
-@@ -3711,7 +3711,7 @@ group("browser_generated_files") {
-       "//ui/webui/resources/cr_components/help_bubble:mojo_bindings",
-     ]
-   }
--  if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android) {
-+  if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android_thorium) {
-     public_deps +=
-         [ "//chrome/browser/ui/webui/ai_overlay_dialog:mojo_bindings" ]
-   }
+     deps += [
+       "//chrome/browser/ui/android/extensions",
+       "//chrome/browser/ui/android/extensions/browser_window_helper/internal",
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
 @@ -401,6 +401,10 @@
@@ -970,6 +932,21 @@ date: Wed, 28 Oct 2026
  
      {"browsing-history-improved-hostname-suffix-matching",
       flag_descriptions::kBrowsingHistoryImprovedHostnameSuffixMatchingName,
+@@ -14410,12 +14421,12 @@ const FeatureEntry kFeatureEntries[] = {
+ #endif
+ 
+-#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
+     {"web-hid-on-desktop-android-service-workers",
+      flag_descriptions::kWebHidOnDesktopAndroidServiceWorkersName,
+      flag_descriptions::kWebHidOnDesktopAndroidServiceWorkersDescription,
+      kOsAndroid,
+      FEATURE_VALUE_TYPE(features::kWebHidOnDesktopAndroidServiceWorkers)},
+-#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
+ 
+     {"payment-handler-custom-size",
+      flag_descriptions::kPaymentHandlerCustomSizeName,
 --- a/chrome/browser/android/autocomplete/tab_matcher_android.cc
 +++ b/chrome/browser/android/autocomplete/tab_matcher_android.cc
 @@ -143,7 +143,8 @@ std::vector<TabMatcher::TabWrapper> TabM
@@ -1264,7 +1241,7 @@ date: Wed, 28 Oct 2026
    extensions_browser_client_ =
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -128,7 +128,7 @@ void ChromeBrowserFieldTrials::RegisterF
+@@ -128,7 +128,7 @@
    variations::FeatureOverrides feature_overrides(*feature_list);
  
  #if BUILDFLAG(IS_ANDROID)
@@ -1273,18 +1250,7 @@ date: Wed, 28 Oct 2026
    // Nota bene: Anything here is expected to be short-lived, unless deemed too
    // risky to launch to non-desktop platforms. New features being added here
    // should be the exception, and not the norm. Instead, you should place the
-@@ -158,8 +158,8 @@ void ChromeBrowserFieldTrials::RegisterF
-   // TODO(crbug.com/426461170): Remove once we enable this feature for all form
-   // factors. Currently we have no conclusion whether to enable this on mobile
-   // phones yet.
--  feature_overrides.EnableFeature(
--      media::kAndroidEnableBackgroundMediaCapturing);
-+  // feature_overrides.EnableFeature(
-+  //     media::kAndroidEnableBackgroundMediaCapturing);
- 
-   // Enable WebRTC suspend on screen off for desktop devices.
-   // TODO(crbug.com/533876870): Remove once Android provides a dedicated API to
-@@ -167,28 +167,28 @@ void ChromeBrowserFieldTrials::RegisterF
+@@ -167,19 +167,19 @@
    feature_overrides.EnableFeature(media::kAndroidSuspendWebRtcOnScreenOff);
  
    // TODO(crbug.com/422903297): Remove when tablet rollout is complete.
@@ -1294,25 +1260,12 @@ date: Wed, 28 Oct 2026
    // TODO(crbug.com/425860368): Remove when the feature is stable.
 -  feature_overrides.EnableFeature(features::kV8AndroidDesktopHighEndConfig);
 +  // feature_overrides.EnableFeature(features::kV8AndroidDesktopHighEndConfig);
-   // TODO(crbug.com/430304112): Remove when rollout is complete to all form
-   // factors.
--  feature_overrides.EnableFeature(
--      autofill::features::kAutofillAndroidDesktopSuppressAccessoryOnEmpty);
-+  // feature_overrides.EnableFeature(
-+  //     autofill::features::kAutofillAndroidDesktopSuppressAccessoryOnEmpty);
    // TODO(crbug.com/445446479): Remove when rollout is complete to all form
    // factors.
 -  feature_overrides.EnableFeature(
 -      sandbox::policy::features::kAndroidGpuSandbox);
 +  // feature_overrides.EnableFeature(
 +  //     sandbox::policy::features::kAndroidGpuSandbox);
-   // Bypass the WebAudio output buffer, to reduce audio latency.
-   // TODO(crbug.com/436988695): Remove when the long term solution is
-   // implemented.
--  feature_overrides.EnableFeature(
--      blink::features::kWebAudioBypassOutputBuffering);
-+  // feature_overrides.EnableFeature(
-+  //     blink::features::kWebAudioBypassOutputBuffering);
    // TODO(crbug.com/437004266): Remove when the feature is stable.
 -  feature_overrides.EnableFeature(
 -      features::kAlwaysUseAudioManagerOutputFramesPerBuffer);
@@ -1324,44 +1277,20 @@ date: Wed, 28 Oct 2026
    // Enables automatic picture-in-picture.
    // TODO(crbug.com/421608904): Remove when rollout is complete to all form
    // factors.
-@@ -201,13 +201,13 @@ void ChromeBrowserFieldTrials::RegisterF
-   // Enable Media Engagement bypass and preload for desktop Android.
-   // TODO(crbug.com/490450572): Re-evaluate if we want to enable these features
-   // for all Android form factors after analysis.
--  feature_overrides.EnableFeature(
--      media::kMediaEngagementBypassAutoplayPolicies);
--  feature_overrides.EnableFeature(media::kPreloadMediaEngagementData);
-+  // feature_overrides.EnableFeature(
-+  //     media::kMediaEngagementBypassAutoplayPolicies);
-+  // feature_overrides.EnableFeature(media::kPreloadMediaEngagementData);
- 
-   // Disables the enhanced pip transition and uses the default animation.
-   // TODO(crbug.com/440384447): Remove when enhanced pip transition is fixed.
--  feature_overrides.DisableFeature(media::kAllowEnhancedPipTransition);
-+  // feature_overrides.DisableFeature(media::kAllowEnhancedPipTransition);
- 
-   // Enables Document Picture-in-Picture on desktop Android; disabled on other
-   // Android form factors until system fullscreen support is available
-@@ -236,21 +236,21 @@ void ChromeBrowserFieldTrials::RegisterF
-   // tablet rollout using the same flag.
-   // TODO(crbug.com/442327273): Remove when rollout is complete to all form
-   // factors.
--  feature_overrides.EnableFeature(
--      autofill::features::kAutofillAndroidDesktopKeyboardAccessoryRevamp);
-+  // feature_overrides.EnableFeature(
-+  //     autofill::features::kAutofillAndroidDesktopKeyboardAccessoryRevamp);
- 
+@@ -226,16 +226,16 @@
    // Enable ANGLE/Vulkan features.
    // TODO (crbug.com//376280554): Enable these features with runtime checks
    // instead.
 -  feature_overrides.EnableFeature(::features::kSkipVulkanBlocklist);
 -  feature_overrides.EnableFeature(::features::kDefaultANGLEVulkan);
 -  feature_overrides.EnableFeature(::features::kVulkanFromANGLE);
--  feature_overrides.EnableFeature(::features::kDefaultPassthroughCommandDecoder);
+-  feature_overrides.EnableFeature(
+-      ::features::kDefaultPassthroughCommandDecoder);
 +  // feature_overrides.EnableFeature(::features::kSkipVulkanBlocklist);
 +  // feature_overrides.EnableFeature(::features::kDefaultANGLEVulkan);
 +  // feature_overrides.EnableFeature(::features::kVulkanFromANGLE);
-+  // feature_overrides.EnableFeature(::features::kDefaultPassthroughCommandDecoder);
++  // feature_overrides.EnableFeature(
++  //     ::features::kDefaultPassthroughCommandDecoder);
  
    // Enable site-per-process by default for desktop platforms.
    // TODO(crbug.com/453856709): Remove when we determine how to ensure
@@ -1371,40 +1300,19 @@ date: Wed, 28 Oct 2026
  
    // Enable sandboxed process service limit for desktop platforms.
    // This should be on for all devices where SitePerProcess is on by default.
-@@ -264,16 +264,16 @@ void ChromeBrowserFieldTrials::RegisterF
-   // due to memory thresholds.
-   // TODO(crbug.com/454695278): Find a different way to disable the site
-   // isolation memory thresholds on Android desktop.
--  feature_overrides.DisableFeature(
--      site_isolation::features::kSiteIsolationEnableMemoryThresholdAndroid);
-+  // feature_overrides.DisableFeature(
-+  //     site_isolation::features::kSiteIsolationEnableMemoryThresholdAndroid);
+@@ -380,7 +380,7 @@
+   // LFF devices.
+   feature_overrides.EnableFeature(features::kAndroidDevToolsFrontend);
  
-   // Enable all tabs to have WebContents at all times for desktop platforms.
-   // TODO(crbug.com/448420873): Remove once we enable this feature for all form
-   // factors. This is currently blocked by performance regressions on low-end
-   // Android devices.
--  feature_overrides.EnableFeature(features::kWebContentsDiscard);
--  feature_overrides.EnableFeature(features::kLazyBrowserInterfaceBroker);
--  feature_overrides.EnableFeature(chrome::android::kLoadAllTabsAtStartup);
-+  // feature_overrides.EnableFeature(features::kWebContentsDiscard);
-+  // feature_overrides.EnableFeature(features::kLazyBrowserInterfaceBroker);
-+  // feature_overrides.EnableFeature(chrome::android::kLoadAllTabsAtStartup);
- 
-   // Enable desktop tab restore logic, where some background tabs get
-   // reloaded. This requires kLoadAllTabsAtStartup above to be enabled as well.
+-#endif  // BUILDFLAG(IS_DESKTOP_ANDROID)
++#endif  // BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
+   // Desktop-first features which are past incubation should either end up here,
+   // or to a finch trial that enables it for all form factors.
+ #endif  // BUILDFLAG(IS_ANDROID)
 --- a/chrome/browser/chrome_browser_interface_binders_webui.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui.cc
-@@ -104,13 +104,13 @@
- #include "ui/webui/resources/cr_components/composebox/composebox.mojom.h"
+@@ -114,7 +114,7 @@
  #endif
- 
--#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- #include "ui/webui/color_change_listener/color_change_handler.h"
- #include "ui/webui/resources/cr_components/color_change_listener/color_change_listener.mojom.h"
--#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
 -    BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_DESKTOP_ANDROID)
@@ -1412,38 +1320,7 @@ date: Wed, 28 Oct 2026
  #include "chrome/browser/ui/webui/discards/discards.mojom.h"
  #include "chrome/browser/ui/webui/discards/discards_ui.h"
  #include "chrome/browser/ui/webui/discards/site_data.mojom.h"
-@@ -126,7 +126,7 @@ namespace chrome::internal {
- using content::RegisterWebUIControllerInterfaceBinder;
- 
- namespace {
--#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- void BindColorChangeListener(
-     content::RenderFrameHost* frame_host,
-     mojo::PendingReceiver<color_change_listener::mojom::PageHandler>
-@@ -135,7 +135,7 @@ void BindColorChangeListener(
-       ui::ColorChangeHandler::GetOrCreateForCurrentDocument(frame_host);
-   color_change_handler->Bind(std::move(pending_receiver));
- }
--#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- 
- void FinishBindTrackedElementHandler(
-     mojo::PendingReceiver<tracked_element::mojom::TrackedElementHandler>
-@@ -348,10 +348,10 @@ void PopulateChromeWebUIFrameBindersPart
-   }
- #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
- 
--#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
-   map->Add<color_change_listener::mojom::PageHandler>(
-       base::BindRepeating(&BindColorChangeListener));
--#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- 
- // TODO(b/502297163): Implement for Android.
- #if BUILDFLAG(ENABLE_WEBUI_NTP) && BUILDFLAG(IS_ANDROID)
-@@ -439,7 +439,7 @@ void PopulateChromeWebUIFrameBinders(
+@@ -452,7 +452,7 @@
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -1452,40 +1329,19 @@ date: Wed, 28 Oct 2026
    RegisterWebUIControllerInterfaceBinder<discards::mojom::DetailsProvider,
                                           DiscardsUI>(map);
  
-@@ -474,10 +474,10 @@ void PopulateTrustedChromeWebUIFrameInte
-   PopulateChromeWebUIFrameInterfaceBrokersTrustedPartsDesktop(registry);
- #endif  // !BUILDFLAG(IS_ANDROID)
- 
--#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
-   registry.AddGlobal<color_change_listener::mojom::PageHandler>(
-       base::BindRepeating(&BindColorChangeListener));
--#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- 
-   registry.AddGlobal<tracked_element::mojom::TrackedElementHandler>(
-       base::BindRepeating(&BindTrackedElementHandler));
-@@ -498,10 +498,10 @@ void PopulateUntrustedChromeWebUIFrameIn
-   PopulateChromeWebUIFrameInterfaceBrokersUntrustedPartsDesktop(registry);
- #endif  // !BUILDFLAG(IS_ANDROID)
- 
--#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
-   registry.AddGlobal<color_change_listener::mojom::PageHandler>(
-       base::BindRepeating(&BindColorChangeListener));
--#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- 
-   registry.AddGlobal<tracked_element::mojom::TrackedElementHandler>(
-       base::BindRepeating(&BindTrackedElementHandler));
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_features.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui_parts_features.cc
-@@ -29,10 +29,10 @@
+@@ -30,7 +30,7 @@
  #include "extensions/buildflags/buildflags.h"
  #include "mojo/public/cpp/bindings/binder_map.h"
  
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
+ #include "chrome/browser/ttc/core/buildflags.h"
+ #if BUILDFLAG(ENABLE_TTC_WEBUI)
+ #include "chrome/browser/ttc/core/eval_harness.mojom.h"
+@@ -38,7 +38,7 @@
+ #endif
  #include "chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog.mojom.h"
  #include "chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_untrusted_ui.h"
 -#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
@@ -1493,15 +1349,18 @@ date: Wed, 28 Oct 2026
  
  #if BUILDFLAG(CHROME_ROOT_STORE_CERT_MANAGEMENT_UI)
  #include "chrome/browser/resources/certificate_manager/certificate_manager.mojom.h"
-@@ -209,12 +209,12 @@ void PopulateChromeWebUIFrameInterfaceBr
+@@ -215,7 +215,7 @@
        .Add<compose::mojom::ComposeSessionUntrustedPageHandlerFactory>();
  #endif  // BUILDFLAG(ENABLE_COMPOSE)
  
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
-   if (base::FeatureList::IsEnabled(features::kAiOverlayDialog)) {
-     registry.ForWebUI<ttc::AiOverlayDialogUntrustedUI>()
-         .Add<ai_overlay_dialog::mojom::PageHandlerFactory>();
+   if (base::FeatureList::IsEnabled(features::kAiOverlayDialog)
+ #if BUILDFLAG(ENABLE_TTC_WEBUI)
+       || base::CommandLine::ForCurrentProcess()->HasSwitch(
+@@ -228,7 +228,7 @@
+     registration.Add<ttc::mojom::HarnessPageHandlerFactory>();
+ #endif
    }
 -#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
 +#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
@@ -1510,7 +1369,7 @@ date: Wed, 28 Oct 2026
  }  // namespace chrome::internal
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -4322,7 +4322,7 @@ base::OnceClosure ChromeContentBrowserCl
+@@ -4361,7 +4361,7 @@
      // TODO(wenz): This should instead proceed with the selected certificate
      // when there are matching certificates in the OS.
  #if BUILDFLAG(ENABLE_EXTENSIONS) && \
@@ -1519,15 +1378,15 @@ date: Wed, 28 Oct 2026
      if (matching_certificates.empty() && nonmatching_certificates.empty()) {
        extensions::ProcessMap* process_map =
            extensions::ProcessMap::Get(profile);
-@@ -4656,7 +4656,7 @@ void ChromeContentBrowserClient::Overrid
+@@ -4716,7 +4716,7 @@
  // Fill font preferences. These are not registered on Android unless we're built
  // with extensions (the chrome.fontSettings API can change these).
  // - http://crbug.com/40337093, http://crbug.com/41304476.
 -#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   // Enabling the FontFamilyCache needs some KeyedService that might not be
-   // available for some irregular profiles, like the System Profile.
-   if (!AreKeyedServicesDisabledForProfileByDefault(profile)) {
+   bool is_initial_webui = false;
+ #if !BUILDFLAG(IS_ANDROID)
+   is_initial_webui =
 --- a/chrome/browser/composeplate/android/java/src/org/chromium/chrome/browser/composeplate/ComposeplateUtils.java
 +++ b/chrome/browser/composeplate/android/java/src/org/chromium/chrome/browser/composeplate/ComposeplateUtils.java
 @@ -68,7 +68,7 @@ public class ComposeplateUtils {
@@ -1644,6 +1503,15 @@ date: Wed, 28 Oct 2026
  // https://crbug.com/531834681
  #define MAYBE_LastSavePath DISABLED_LastSavePath
  #else
+@@ -2281,7 +2281,7 @@
+ // Test that relative paths returned by extensions are always relative to the
+ // default downloads path, even if "Ask where to save" (prompt) is enabled.
+-#if BUILDFLAG(IS_DESKTOP_ANDROID)
++#if BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
+ // TODO(crbug.com/531834681): Re-enable once MediaStore state is isolated.
+ #define MAYBE_NotifyExtensionsSuggestedPathWithPrompt \
+   DISABLED_NotifyExtensionsSuggestedPathWithPrompt
+ #else
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -687,7 +687,7 @@ source_set("extensions") {
@@ -1675,29 +1543,18 @@ date: Wed, 28 Oct 2026
  
  namespace extensions {
  
---- a/chrome/browser/extensions/api/declarative_content/declarative_content_apitest.cc
-+++ b/chrome/browser/extensions/api/declarative_content/declarative_content_apitest.cc
-@@ -722,7 +722,7 @@ IN_PROC_BROWSER_TEST_P(DeclarativeConten
- 
- // TODO(crbug.com/41189874): Flaky on Windows release builds.
- // TODO(crbug.com/552228271): Failing on Desktop Android.
--#if (BUILDFLAG(IS_WIN) && defined(NDEBUG)) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if (BUILDFLAG(IS_WIN) && defined(NDEBUG)) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- #define MAYBE_PRE_RulesPersistence DISABLED_PRE_RulesPersistence
- #else
- #define MAYBE_PRE_RulesPersistence PRE_RulesPersistence
-@@ -748,7 +748,7 @@ IN_PROC_BROWSER_TEST_P(DeclarativeConten
- 
- // TODO(crbug.com/41189874): Flaky on Windows release builds.
- // TODO(crbug.com/552228271): Failing on Desktop Android.
--#if (BUILDFLAG(IS_WIN) && defined(NDEBUG)) || BUILDFLAG(IS_DESKTOP_ANDROID)
-+#if (BUILDFLAG(IS_WIN) && defined(NDEBUG)) || BUILDFLAG(IS_DESKTOP_ANDROID_THORIUM)
- #define MAYBE_RulesPersistence DISABLED_RulesPersistence
- #else
- #define MAYBE_RulesPersistence RulesPersistence
 --- a/chrome/browser/extensions/api/identity/identity_apitest.cc
 +++ b/chrome/browser/extensions/api/identity/identity_apitest.cc
-@@ -3805,7 +3805,7 @@ class LaunchWebAuthFlowFunctionTest : pu
+@@ -1708,7 +1708,7 @@
+       1);
+ }
+ 
+-#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
+ // Signing in from the login prompt doesn't immediately put the account in the
+ // Gaia cookie jar on Android. If the cookies never arrive, the request should
+ // fail rather than showing a blank consent page.
+@@ -4097,7 +4097,7 @@
      command_line->AppendSwitch(switches::kDisableBackgroundNetworking);
    }
  
@@ -1706,7 +1563,7 @@ date: Wed, 28 Oct 2026
    void CloseBrowserSynchronously(BrowserWindowInterface* browser) {
      BrowserEventWaiter waiter(BrowserEventWaiter::Event::CLOSED, browser);
      browser->GetWindow()->Close();
-@@ -4087,7 +4087,7 @@ IN_PROC_BROWSER_TEST_F(LaunchWebAuthFlow
+@@ -4379,7 +4379,7 @@
  
    url_observer.Wait();
  
@@ -1715,140 +1572,6 @@ date: Wed, 28 Oct 2026
    // On Android, wait for the window to be created.
    base::test::TestFuture<void> future;
    WebAuthFlow* flow = function->GetWebAuthFlowForTesting();
---- a/chrome/browser/extensions/api/identity/identity_get_auth_token_function.cc
-+++ b/chrome/browser/extensions/api/identity/identity_get_auth_token_function.cc
-@@ -123,7 +123,7 @@ CoreAccountInfo GetSigninPrimaryAccount(
-       signin::ConsentLevel::kSignin);
- }
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
- bool IsAccountInCookieJar(const signin::AccountsInCookieJarInfo& cookie_info,
-                           const CoreAccountInfo& account_info) {
-   if (!cookie_info.AreAccountsFresh()) {
-@@ -155,7 +155,7 @@ class IdentityGetAuthTokenFunction::Refr
-       identity_manager_observation_{this};
- };
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
- class IdentityGetAuthTokenFunction::AccountsInCookieUpdatedWaiter
-     : public signin::IdentityManager::Observer {
-  public:
-@@ -409,7 +409,7 @@ void IdentityGetAuthTokenFunction::GetAu
-   }
- }
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
- bool IdentityGetAuthTokenFunction::ShouldDelayRemoteConsent() {
-   signin::IdentityManager* identity_manager =
-       IdentityManagerFactory::GetForProfile(GetProfile());
-@@ -963,7 +963,7 @@ void IdentityGetAuthTokenFunction::OnIde
-   token_key_account_access_token_fetcher_.reset();
-   refresh_tokens_loaded_waiter_.reset();
-   scoped_identity_manager_observation_.Reset();
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   accounts_in_cookie_updated_waiter_.reset();
- #endif
-   extensions::IdentityAPI::GetFactoryInstance()
-@@ -1038,7 +1038,7 @@ void IdentityGetAuthTokenFunction::ShowE
- #endif
- 
- void IdentityGetAuthTokenFunction::ShowRemoteConsentDialog() {
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   // On Android, Gaia session cookies are reconciled asynchronously after
-   // sign-in. Defer showing the remote consent dialog until cookies are
-   // ready in the cookie jar to prevent loading a blank consent page.
-@@ -1195,7 +1195,7 @@ void IdentityGetAuthTokenFunction::Refre
-   std::move(callback_).Run();
- }
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
- IdentityGetAuthTokenFunction::AccountsInCookieUpdatedWaiter::
-     AccountsInCookieUpdatedWaiter(signin::IdentityManager& identity_manager,
-                                   const CoreAccountInfo& account_info,
---- a/chrome/browser/extensions/api/identity/identity_get_auth_token_function.h
-+++ b/chrome/browser/extensions/api/identity/identity_get_auth_token_function.h
-@@ -146,7 +146,7 @@ class IdentityGetAuthTokenFunction : pub
-   FRIEND_TEST_ALL_PREFIXES(GetAuthTokenFunctionTest, NoninteractiveShutdown);
- 
-   class RefreshTokensLoadedWaiter;
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   class AccountsInCookieUpdatedWaiter;
- #endif
-   enum class InteractionType { kSignin, kConsent };
-@@ -159,7 +159,7 @@ class IdentityGetAuthTokenFunction : pub
-   // might be started.
-   void GetAuthTokenForAccount(const GaiaId& gaia_id);
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   void OnCookiesUpdatedForRemoteConsent(bool success);
-   bool ShouldDelayRemoteConsent();
-   void StartWaitingForCookies();
-@@ -272,7 +272,7 @@ class IdentityGetAuthTokenFunction : pub
-   // a permissions prompt will be popped up to the user.
-   RemoteConsentResolutionData resolution_data_;
-   std::unique_ptr<RefreshTokensLoadedWaiter> refresh_tokens_loaded_waiter_;
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   std::unique_ptr<AccountsInCookieUpdatedWaiter>
-       accounts_in_cookie_updated_waiter_;
- #endif
---- a/chrome/browser/extensions/api/identity/web_auth_flow.cc
-+++ b/chrome/browser/extensions/api/identity/web_auth_flow.cc
-@@ -53,7 +53,7 @@
- #include "chrome/browser/ui/tabs/tab_enums.h"
- #include "chrome/browser/ui/tabs/tab_strip_model.h"
- #else
--static_assert(BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS));
-+static_assert(BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM));
- #include "base/functional/callback_forward.h"
- #include "base/functional/callback_helpers.h"
- #include "chrome/browser/android/tab_android.h"
-@@ -253,7 +253,7 @@ void WebAuthFlow::CloseInfoBar() {
-   }
- }
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
- void WebAuthFlow::OnBrowserWindowInterfaceInitialized(
-     BrowserWindowInterface* browser) {
-   if (!browser) {
-@@ -304,7 +304,7 @@ bool WebAuthFlow::DisplayAuthPageInPopup
- 
-   browser->GetWindow()->Show();
- #else
--  static_assert(BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS));
-+  static_assert(BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM));
-   BrowserWindowCreateParams params(BrowserWindowInterface::TYPE_POPUP,
-                                    *profile_, user_gesture_);
-   if (popup_bounds_.has_value()) {
---- a/chrome/browser/extensions/api/identity/web_auth_flow.h
-+++ b/chrome/browser/extensions/api/identity/web_auth_flow.h
-@@ -142,7 +142,7 @@ class WebAuthFlow : public content::WebC
-   // auth, display an Infobar that shows the extension name.
-   void SetShouldShowInfoBar(const std::string& extension_display_name);
- 
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   void OnBrowserWindowInterfaceInitialized(BrowserWindowInterface* browser);
-   void SetPopupDisplayedCallbackForTesting(base::OnceClosure callback);
- #endif
-@@ -213,7 +213,7 @@ class WebAuthFlow : public content::WebC
-   // the error code when the flow times out.
-   bool initial_url_loaded_ = false;
-   base::ScopedObservation<Profile, ProfileObserver> profile_observation_{this};
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-   base::OnceClosure popup_displayed_callback_for_testing_;
-   base::WeakPtrFactory<WebAuthFlow> weak_factory_{this};
- #endif
 --- a/chrome/browser/extensions/api/identity/web_auth_flow_browsertest.cc
 +++ b/chrome/browser/extensions/api/identity/web_auth_flow_browsertest.cc
 @@ -64,7 +64,7 @@ class WebAuthFlowTestNavigationObserver
@@ -2211,10 +1934,10 @@ date: Wed, 28 Oct 2026
        base::android::device_info::is_xr()) {
 --- a/chrome/browser/flag_descriptions.h
 +++ b/chrome/browser/flag_descriptions.h
-@@ -2599,6 +2599,10 @@ inline constexpr char kExtensionsCollaps
-     "Enables a mode where if the current profile has no extensions, the "
-     "extensions submenu in the application menu is replaced by a single item, "
-     "e.g. \"Explore Extensions\".";
+@@ -2713,6 +2713,10 @@
+     "Enables an 'Allow site access' section in the extension install dialog to "
+     "let users choose default site permissions on install.";
+ 
 +inline constexpr char kEnableExtensionsAndroidName[] =
 +    "Enable Extensions Android";
 +inline constexpr char kEnableExtensionsAndroidDescription[] =
@@ -2659,27 +2382,6 @@ date: Wed, 28 Oct 2026
    chrome_extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
    // EnsureBrowserContextKeyedServiceFactoriesBuilt() is invoked before the
    // ExtensionsBrowserClient is ready on Android. This is due to Android
---- a/chrome/browser/profiles/off_the_record_profile_impl.cc
-+++ b/chrome/browser/profiles/off_the_record_profile_impl.cc
-@@ -110,6 +110,7 @@
- #include "chrome/browser/extensions/extension_special_storage_policy.h"
- #include "chrome/browser/ui/webui/extensions/extension_icon_source.h"
- #include "extensions/browser/api/web_request/extension_web_request_event_router.h"
-+#include "extensions/browser/process_manager.h"
- #endif
- 
- #if BUILDFLAG(ENABLE_GUEST_VIEW)
-@@ -218,7 +219,9 @@ void OffTheRecordProfileImpl::Init() {
-   // Make the chrome//extension-icon/ resource available.
-   content::URLDataSource::Add(
-       this, std::make_unique<extensions::ExtensionIconSource>(profile_));
--
-+  if (extensions::ProcessManager* process_manager = extensions::ProcessManager::Get(this)) {
-+    process_manager->MaybeCreateStartupBackgroundHosts();
-+  }
-   extensions::WebRequestEventRouter::OnOTRBrowserContextCreated(profile_, this);
- #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
- 
 --- a/chrome/browser/profiles/profile_destroyer.cc
 +++ b/chrome/browser/profiles/profile_destroyer.cc
 @@ -29,7 +29,7 @@ namespace {
@@ -3023,37 +2725,6 @@ date: Wed, 28 Oct 2026
  );
  
  // Enables the Task Manager Toolbar (chips and search) on Android.
---- a/chrome/browser/ttc/resources/BUILD.gn
-+++ b/chrome/browser/ttc/resources/BUILD.gn
-@@ -5,7 +5,7 @@
- import("//build/config/chrome_build.gni")
- import("//ui/webui/resources/tools/build_webui.gni")
- 
--assert(is_win || is_mac || is_linux || is_chromeos || is_desktop_android)
-+assert(is_win || is_mac || is_linux || is_chromeos || is_desktop_android_thorium)
- 
- build_webui("build") {
-   grd_prefix = "ai_overlay_dialog_untrusted"
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -1870,7 +1870,7 @@ static_library("ui") {
-   ]
- 
-   # Desktop-Android-only dependencies.
--  if (is_desktop_android) {
-+  if (is_desktop_android_thorium) {
-     deps += [
-       "//chrome/browser/ui/android/extensions/side_panel/internal",
-       "//chrome/browser/ui/android/extensions/windowing/internal",
-@@ -3208,7 +3208,7 @@ static_library("ui") {
-     ]
-   }
- 
--  if (!is_android || is_desktop_android) {
-+  if (!is_android || is_desktop_android_thorium) {
-     public_deps += [ "//chrome/browser/ui/webui/ai_overlay_dialog" ]
-   }
- 
 --- a/chrome/browser/ui/ai_overlay_dialog/BUILD.gn
 +++ b/chrome/browser/ui/ai_overlay_dialog/BUILD.gn
 @@ -5,7 +5,7 @@
@@ -3216,23 +2887,9 @@ date: Wed, 28 Oct 2026
          if (mDesktopWindowStateManager != null) {
 --- a/chrome/browser/ui/android/extensions/extension_actions_bridge.cc
 +++ b/chrome/browser/ui/android/extensions/extension_actions_bridge.cc
-@@ -8,8 +8,13 @@
- #include <variant>
- 
- #include "base/android/jni_string.h"
-+#include "base/files/file_util.h"
-+#include "base/functional/bind.h"
-+#include "base/logging.h"
-+#include "base/task/thread_pool.h"
- #include "chrome/browser/profiles/profile.h"
- #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-+#include "extensions/common/constants.h"
- #include "ui/events/android/key_event_android.h"
- 
- // Must come after all headers that specialize FromJniType() / ToJniType().
-@@ -27,6 +32,26 @@ ExtensionActionsBridge::ExtensionActions
- 
- ExtensionActionsBridge::~ExtensionActionsBridge() = default;
+@@ -35,6 +35,26 @@
+   return jni_zero::MakeUnique<ExtensionActionsBridge>(browser, java_object);
+ }
  
 +void ExtensionActionsBridge::ClearExtensionData(JNIEnv* env) {
 +  auto install_directory = profile_->GetPath().AppendASCII(kInstallDirectoryName);
@@ -3254,19 +2911,22 @@ date: Wed, 28 Oct 2026
 +        install_directory, install_updacked_directory));
 +}
 +
- void ExtensionActionsBridge::Destroy(JNIEnv* env) {
-   delete this;
- }
+ }  // namespace extensions
+ 
+ DEFINE_JNI(ExtensionAction)
 --- a/chrome/browser/ui/android/extensions/extension_actions_bridge.h
 +++ b/chrome/browser/ui/android/extensions/extension_actions_bridge.h
-@@ -26,6 +26,7 @@ class ExtensionActionsBridge {
+@@ -25,6 +25,10 @@
+   ExtensionActionsBridge& operator=(const ExtensionActionsBridge&) = delete;
    ~ExtensionActionsBridge();
  
-   // JNI implementations.
++  // Implements Java
++  // |ExtensionActionsBridge.Natives#clearExtensionData|.
 +  void ClearExtensionData(JNIEnv* env);
-   void Destroy(JNIEnv* env);
- 
++
   private:
+   const raw_ptr<BrowserWindowInterface> browser_;
+   const raw_ptr<Profile> profile_;
 --- a/chrome/browser/ui/android/extensions/extensions_toolbar_android.cc
 +++ b/chrome/browser/ui/android/extensions/extensions_toolbar_android.cc
 @@ -228,6 +228,9 @@ base::android::ScopedJavaLocalRef<jobjec
@@ -3308,54 +2968,35 @@ date: Wed, 28 Oct 2026
      <dimen name="extensions_toolbar_icon_size">24dp</dimen>
 --- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionActionsBridge.java
 +++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionActionsBridge.java
-@@ -35,11 +35,17 @@ public class ExtensionActionsBridge impl
+@@ -41,11 +41,17 @@
          LifetimeAssert.destroy(mLifetimeAssert);
      }
  
 +    public void clearExtensionData() {
-+        ExtensionActionsBridgeJni.get().clearExtensionData(mNativeExtensionActionsBridge);
++        ExtensionActionsBridgeJni.get().clearExtensionData(mNative);
 +    }
 +
      @NativeMethods
-     public interface Natives {
+     interface Natives {
  
-         long init(ExtensionActionsBridge bridge, long browserWindowInterfacePtr);
- 
-+        void clearExtensionData(long nativeExtensionActionsBridge);
+         JniUniquePtr<NativeExtensionActionsBridge> init(
+                 ExtensionActionsBridge bridge, JniPtr<NativeBrowserWindowInterface> browserWindow);
 +
-         void destroy(long nativeExtensionActionsBridge);
++        void clearExtensionData(NativeExtensionActionsBridge bridge);
      }
  }
---- a/chrome/browser/ui/android/extensions/windowing/internal/BUILD.gn
-+++ b/chrome/browser/ui/android/extensions/windowing/internal/BUILD.gn
-@@ -6,7 +6,7 @@ import("//build/config/android/rules.gni
- import("//build/config/chrome_build.gni")
- import("//third_party/jni_zero/jni_zero.gni")
  
--assert(is_desktop_android)
-+assert(is_desktop_android_thorium)
- 
- # Android C++ extension windowing internals.
- #
 --- a/chrome/browser/ui/android/extensions/windowing/internal/extension_window_controller_bridge.cc
 +++ b/chrome/browser/ui/android/extensions/windowing/internal/extension_window_controller_bridge.cc
-@@ -69,12 +69,13 @@ ExtensionWindowControllerBridge::Extensi
-         java_extension_window_controller_bridge,
+@@ -61,28 +61,29 @@
+ ExtensionWindowControllerBridge::ExtensionWindowControllerBridge(
      BrowserWindowInterface* browser_window)
      : extension_window_controller_(
--          BrowserExtensionWindowController(browser_window)) {
-+        std::make_unique<extensions::BrowserExtensionWindowController>(browser_window)) {
-   java_extension_window_controller_bridge_.Reset(
-       env, java_extension_window_controller_bridge);
- }
+-          BrowserExtensionWindowController(browser_window)) {}
++          std::make_unique<extensions::BrowserExtensionWindowController>(
++              browser_window)) {}
  
- ExtensionWindowControllerBridge::~ExtensionWindowControllerBridge() {
-+  extension_window_controller_.reset();
-   Java_ExtensionWindowControllerBridgeImpl_clearNativePtr(
-       AttachCurrentThread(), java_extension_window_controller_bridge_);
- }
-@@ -84,22 +85,22 @@ void ExtensionWindowControllerBridge::De
- }
+ ExtensionWindowControllerBridge::~ExtensionWindowControllerBridge() = default;
  
  void ExtensionWindowControllerBridge::OnTaskBoundsChanged(JNIEnv* env) {
 -  extension_window_controller_.NotifyWindowBoundsChanged();
@@ -3384,6 +3025,7 @@ date: Wed, 28 Oct 2026
 +// }
  
  DEFINE_JNI(ExtensionWindowControllerBridgeImpl)
+ 
 --- a/chrome/browser/ui/android/extensions/windowing/internal/extension_window_controller_bridge.h
 +++ b/chrome/browser/ui/android/extensions/windowing/internal/extension_window_controller_bridge.h
 @@ -64,7 +64,7 @@ class ExtensionWindowControllerBridge fi
@@ -3924,7 +3566,16 @@ date: Wed, 28 Oct 2026
  
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -262,7 +262,7 @@ source_set("configs") {
+@@ -103,7 +103,7 @@
+     deps += [ "//chrome/browser/ui/webui/signin:inline_login" ]
+   }
+ 
+-  if (!is_android || is_desktop_android) {
++  if (!is_android || is_desktop_android_thorium) {
+     deps += [ "//chrome/browser/ui/webui/ai_overlay_dialog" ]
+   }
+ 
+@@ -283,7 +283,7 @@
      ]
    }
  
@@ -3933,7 +3584,7 @@ date: Wed, 28 Oct 2026
      deps += [ "//chrome/browser/ui/webui/discards" ]
    }
  
-@@ -326,7 +326,7 @@ source_set("webui_util") {
+@@ -352,7 +352,7 @@
  }
  
  # favicon_source.cc uses IDR_DEFAULT_FAVICON_*_{32,64} resources that
@@ -3942,15 +3593,15 @@ date: Wed, 28 Oct 2026
  # enable_webui_ntp"; gate the target to where it was compiled inside :ui.
  if (enable_extensions_core || enable_webui_ntp ||
      enable_webui_contextual_tasks_composebox) {
-@@ -639,7 +639,7 @@ source_set("chrome_web_ui_controller_fac
+@@ -684,7 +684,7 @@
      ]
    }
  
 -  if (!is_android || is_desktop_android) {
 +  if (!is_android || is_desktop_android_thorium) {
-     deps += [ "//chrome/browser/ui/webui/management" ]
-   }
- 
+     deps += [
+       "//chrome/browser/ui/webui/management",
+       "//chrome/browser/ui/webui/new_tab_page",
 --- a/chrome/browser/ui/webui/ai_overlay_dialog/BUILD.gn
 +++ b/chrome/browser/ui/webui/ai_overlay_dialog/BUILD.gn
 @@ -5,7 +5,7 @@
@@ -3962,6 +3613,15 @@ date: Wed, 28 Oct 2026
  
  mojom("mojo_bindings") {
    sources = [ "ai_overlay_dialog.mojom" ]
+@@ -131,7 +131,7 @@
+       "//ui/events",
+     ]
+   }
+-  if (is_desktop_android) {
++  if (is_desktop_android_thorium) {
+     deps += [
+       "//chrome/browser/ui/android/ai_overlay_dialog",
+       "//chrome/browser/ui/android/ai_overlay_dialog:jni_headers",
 --- a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
 @@ -22,9 +22,9 @@
@@ -4083,17 +3743,15 @@ date: Wed, 28 Oct 2026
            dark_mode ? IDR_DEFAULT_FAVICON_DARK_64 : IDR_DEFAULT_FAVICON_64;
 --- a/chrome/browser/ui/webui/top_chrome/BUILD.gn
 +++ b/chrome/browser/ui/webui/top_chrome/BUILD.gn
-@@ -5,8 +5,8 @@
- import("//ui/webui/webui_features.gni")
+@@ -6,7 +6,7 @@
  
- # On Android this is pulled in by the WebUI NTP (enable_webui_ntp) and by
--# ai_overlay_dialog (is_desktop_android), which are separate build args.
--assert(!is_android || enable_webui_ntp || is_desktop_android)
-+# ai_overlay_dialog (is_desktop_android_thorium), which are separate build args.
-+assert(!is_android || enable_webui_ntp || is_desktop_android_thorium)
+ # On Android this is pulled in by the WebUI NTP, by ai_overlay_dialog (desktop
+ # Android) and by the WebUI tab strip new tab button.
+-assert(!is_android || enable_webui_ntp || is_desktop_android ||
++assert(!is_android || enable_webui_ntp || is_desktop_android_thorium ||
+        enable_webui_tabstrip_ntb)
  
  source_set("top_chrome") {
-   sources = [
 --- a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
 +++ b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
 @@ -31,7 +31,7 @@ public class UrlOverrideUtils {
@@ -4177,6 +3835,22 @@ date: Wed, 28 Oct 2026
  inline constexpr char kChromeUIDiscardsHost[] = "discards";
  inline constexpr char kChromeUIDiscardsURL[] = "chrome://discards/";
  #endif
+--- a/chrome/renderer/chrome_content_renderer_client.cc
++++ b/chrome/renderer/chrome_content_renderer_client.cc
+@@ -1548,11 +1548,11 @@
+   if (IsStandaloneContentExtensionProcess()) {
+     // These Web API features are exposed in extensions.
+     blink::WebRuntimeFeatures::EnableWebUSBOnServiceWorkers(true);
+-#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
+     if (base::FeatureList::IsEnabled(blink::features::kWebHID) &&
+         base::FeatureList::IsEnabled(
+             features::kWebHidOnDesktopAndroidServiceWorkers))
+-#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
+     {
+       blink::WebRuntimeFeatures::EnableWebHIDOnServiceWorkers(true);
+     }
 --- a/chrome/renderer/sandbox_status_extension_android.cc
 +++ b/chrome/renderer/sandbox_status_extension_android.cc
 @@ -34,7 +34,7 @@ SandboxStatusExtension::SandboxStatusExt
@@ -4208,16 +3882,16 @@ date: Wed, 28 Oct 2026
  #endif  // CHROME_RENDERER_SANDBOX_STATUS_EXTENSION_ANDROID_H_
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
-@@ -995,7 +995,7 @@ source_set("platform_browser_tests") {
-         [ "//chrome/browser/enterprise/remote_commands:platform_browser_tests" ]
-   }
+@@ -639,7 +639,7 @@
+     "//media/test/data/webaudio_oscillator.html",
+   ]
  
 -  if (!is_android || enable_desktop_android_extensions) {
 +  if (!is_android || enable_desktop_android_extensions_thorium) {
      deps += [ "//chrome/browser/ui/prefs:browser_tests" ]
    }
  
-@@ -1401,7 +1401,7 @@ if (is_android) {
+@@ -960,7 +960,7 @@
  
      # TODO(crbug.com/473636857): Include once all Android builds correctly use
      # BrowserWindowInterface.
@@ -4226,7 +3900,7 @@ date: Wed, 28 Oct 2026
        deps += [
          "//chrome/browser/ui/android:browser_tests",
          "//chrome/browser/ui/browser_window:browser_tests",
-@@ -1465,7 +1465,7 @@ if (is_android) {
+@@ -1025,7 +1025,7 @@
        ]
      }
  
@@ -4235,7 +3909,7 @@ date: Wed, 28 Oct 2026
        deps += [
          "//chrome/browser/extensions:browser_tests",
          "//chrome/browser/extensions/api/messaging:android_browsertests",
-@@ -4550,7 +4550,7 @@ template("performance_test_suite_templat
+@@ -2319,7 +2319,7 @@
      }
      args += [ "--chromium-output-directory=@WrappedPath(.)" ]
  
@@ -4244,27 +3918,18 @@ date: Wed, 28 Oct 2026
        data = [ "//third_party/crossbench-web-tests" ]
      }
  
-@@ -5977,7 +5977,7 @@ test("unit_tests") {
-     # TODO(crbug.com/504739401): Remove this dependency.
-     deps += [ "//chrome/browser/keyboard_accessory/android:impl" ]
- 
--    if (is_desktop_android) {
-+    if (is_desktop_android_thorium) {
-       deps += [
-         # Unit test targets for //chrome/browser/ui/browser_window/internal.
-         #
 --- a/chrome/test/android/javatests/src/org/chromium/chrome/test/OverrideContextWrapperTestRule.java
 +++ b/chrome/test/android/javatests/src/org/chromium/chrome/test/OverrideContextWrapperTestRule.java
-@@ -43,7 +43,7 @@ public class OverrideContextWrapperTestR
+@@ -45,7 +45,7 @@
              this.mIsDesktop = isDesktop;
              // (TODO: crbug.com/430983585) Clean up this flag once the desktop
              // build is fully functional.
 -            BuildConfig.IS_DESKTOP_ANDROID = isDesktop;
 +            BuildConfig.IS_DESKTOP_ANDROID_THORIUM = isDesktop;
+             DeviceInfo.resetInstanceForTesting();
          }
  
-         @Override
-@@ -119,7 +119,7 @@ public class OverrideContextWrapperTestR
+@@ -122,7 +122,7 @@
              public void evaluate() throws Throwable {
                  // Before
                  Context contextToRestore = ContextUtils.getApplicationContext();
@@ -4272,30 +3937,48 @@ date: Wed, 28 Oct 2026
 +                boolean isDesktopToRestore = BuildConfig.IS_DESKTOP_ANDROID_THORIUM;
                  mContext = new OverrideTestContext(contextToRestore);
                  ContextUtils.initApplicationContextForTests(mContext);
- 
-@@ -131,8 +131,8 @@ public class OverrideContextWrapperTestR
-                 if (contextToRestore != null) {
-                     ContextUtils.initApplicationContextForTests(contextToRestore);
+                 DeviceInfo.resetInstanceForTesting();
+@@ -136,8 +136,8 @@
+                     if (contextToRestore != null) {
+                         ContextUtils.initApplicationContextForTests(contextToRestore);
+                     }
+-                    // Also reset IS_DESKTOP_ANDROID to its original value.
+-                    BuildConfig.IS_DESKTOP_ANDROID = isDesktopToRestore; // nocheck
++                    // Also reset IS_DESKTOP_ANDROID_THORIUM to its original value.
++                    BuildConfig.IS_DESKTOP_ANDROID_THORIUM = isDesktopToRestore; // nocheck
+                     DeviceInfo.resetInstanceForTesting();
                  }
--                // Also reset IS_DESKTOP_ANDROID to its original value.
--                BuildConfig.IS_DESKTOP_ANDROID = isDesktopToRestore;
-+                // Also reset IS_DESKTOP_ANDROID_THORIUM to its original value.
-+                BuildConfig.IS_DESKTOP_ANDROID_THORIUM = isDesktopToRestore;
              }
-         };
-     }
 --- a/chrome/test/data/webui/BUILD.gn
 +++ b/chrome/test/data/webui/BUILD.gn
-@@ -150,7 +150,7 @@ source_set("browser_tests") {
+@@ -186,7 +186,7 @@
      }
    }
  
 -  if (!is_android || is_desktop_android) {
 +  if (!is_android || is_desktop_android_thorium) {
-     sources += [ "cr_components/cr_components_browsertest.cc" ]
-     deps += [
-       "//components/contextual_tasks/public:feature_list",
-@@ -810,7 +810,7 @@ generate_grd("build_grd") {
+     sources += [
+       "cr_components/cr_components_browsertest.cc",
+       "history/history_supervised_user_browsertest.cc",
+@@ -643,7 +643,7 @@
+   }
+ 
+   # Imported by the History WebUI tests, which run on Android Desktop.
+-  if (!is_android || is_desktop_android) {
++  if (!is_android || is_desktop_android_thorium) {
+     in_files += [
+       "mouse_mock_interactions.ts",
+       "test_user_education_mixed_trust_handler.ts",
+@@ -664,7 +664,7 @@
+ 
+   # Needed by test_user_education_mixed_trust_handler.ts, which the History
+   # WebUI tests import and which runs on Android Desktop.
+-  if (!is_android || is_desktop_android) {
++  if (!is_android || is_desktop_android_thorium) {
+     deps += [ "//ui/webui/resources/mojo:build_ts" ]
+   }
+ 
+@@ -875,7 +875,7 @@
      }
    }
  
@@ -4510,7 +4193,7 @@ date: Wed, 28 Oct 2026
                  if (mPendingTwoFingerSwipeDownEvent != null) {
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
-@@ -309,7 +309,7 @@ std::string GetUnifiedPlatform() {
+@@ -284,7 +284,7 @@
  #if BUILDFLAG(IS_ANDROID)
    // The Android XR device by default also has the unified platform of desktop
    // form factor.
@@ -4519,7 +4202,7 @@ date: Wed, 28 Oct 2026
        base::android::device_info::is_xr()) {
      return base::FeatureList::IsEnabled(
                 blink::features::kAndroidDesktopUASpoofAsChromeOS)
-@@ -586,7 +586,7 @@ bool GetMobileBitForUAMetadata() {
+@@ -556,7 +556,7 @@
    // Android and not a desktop form factor, AND the kUseMobileUserAgent switch
    // is present.
  #if BUILDFLAG(IS_ANDROID)
@@ -4528,7 +4211,7 @@ date: Wed, 28 Oct 2026
        base::android::device_info::is_xr()) {
      return false;
    }
-@@ -612,7 +612,7 @@ std::string GetPlatformVersion() {
+@@ -582,7 +582,7 @@
    // info checks.
    if (!base::FeatureList::IsEnabled(
            blink::features::kAndroidDesktopUAPlatform) &&
@@ -4537,7 +4220,7 @@ date: Wed, 28 Oct 2026
         base::android::device_info::is_xr())) {
      return std::string();
    }
-@@ -632,7 +632,7 @@ std::string GetPlatformVersion() {
+@@ -602,7 +602,7 @@
  
  std::string GetPlatformForUAMetadata() {
  #if BUILDFLAG(IS_ANDROID)
@@ -4546,7 +4229,7 @@ date: Wed, 28 Oct 2026
        base::android::device_info::is_xr()) {
      return base::FeatureList::IsEnabled(
                 blink::features::kAndroidDesktopUAPlatform)
-@@ -756,7 +756,7 @@ std::string GetCpuArchitecture() {
+@@ -724,7 +724,7 @@
  #elif BUILDFLAG(IS_IOS)
    return "arm";
  #elif BUILDFLAG(IS_ANDROID)
@@ -4555,7 +4238,7 @@ date: Wed, 28 Oct 2026
        base::android::device_info::is_xr()) {
      return GetAndroidDesktopCpuArchitecture();
    }
-@@ -788,7 +788,7 @@ std::string GetCpuBitness() {
+@@ -756,7 +756,7 @@
  #elif BUILDFLAG(IS_APPLE) || BUILDFLAG(IS_FUCHSIA)
    return "64";
  #elif BUILDFLAG(IS_ANDROID)
@@ -4564,12 +4247,12 @@ date: Wed, 28 Oct 2026
        base::android::device_info::is_xr()) {
      return "64";
    }
-@@ -861,7 +861,7 @@ std::string BuildUserAgentFromProduct(co
- std::string BuildModelInfo() {
- #if BUILDFLAG(IS_ANDROID)
-   // Model information is not exposed on Android desktop.
--  if (base::android::device_info::is_desktop()) {
-+  if (base::android::device_info::is_desktop_false()) {
+@@ -822,7 +822,7 @@
+   // Model information is not exposed on Android desktop unless
+   // kAndroidDesktopUAModel is enabled.
+   if (!base::FeatureList::IsEnabled(blink::features::kAndroidDesktopUAModel) &&
+-      base::android::device_info::is_desktop()) {
++      base::android::device_info::is_desktop_false()) {
      return std::string();
    }
  
@@ -4929,16 +4612,7 @@ date: Wed, 28 Oct 2026
  const base::FeatureParam<std::string> kDesktopAndroidPolicyBlocklist{
 --- a/components/signin/public/base/signin_switches.cc
 +++ b/components/signin/public/base/signin_switches.cc
-@@ -404,7 +404,7 @@ BASE_FEATURE_PARAM(base::TimeDelta,
- // enable activityless signin by default on this new userless entrypoint to
- // avoid implementing the legacy flow which will never be shipped.
- BASE_FEATURE(kEnableActivitylessSigninAllEntryPoint,
--#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
-+#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
-              base::FEATURE_ENABLED_BY_DEFAULT
- #else
-              base::FEATURE_DISABLED_BY_DEFAULT
-@@ -920,9 +920,9 @@ BASE_FEATURE(kUndoChromeOsUseConsentLeve
+@@ -988,9 +988,9 @@
               base::FEATURE_DISABLED_BY_DEFAULT);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -4948,8 +4622,8 @@ date: Wed, 28 Oct 2026
 -#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS_THORIUM)
  
- #if BUILDFLAG(IS_ANDROID)
- BASE_FEATURE(kUserPolicyFetchRequiresAcceptance,
+ #if BUILDFLAG(IS_IOS)
+ BASE_FEATURE(kUseAccountInfoFetcherIos, base::FEATURE_DISABLED_BY_DEFAULT);
 --- a/components/signin/public/base/signin_switches.h
 +++ b/components/signin/public/base/signin_switches.h
 @@ -926,12 +926,12 @@ COMPONENT_EXPORT(SIGNIN_SWITCHES)
@@ -5228,7 +4902,7 @@ date: Wed, 28 Oct 2026
      std::move(callback).Run(is_supported_when_hidden);
 --- a/content/child/runtime_features.cc
 +++ b/content/child/runtime_features.cc
-@@ -446,13 +446,13 @@ void SetCustomizedRuntimeFeaturesFromCom
+@@ -443,13 +443,13 @@
  #if BUILDFLAG(IS_ANDROID)
    WebRuntimeFeatures::EnableAudioOutputDevices(
        base::FeatureList::IsEnabled(features::kAAudioPerStreamDeviceSelection) &&
@@ -5241,9 +4915,9 @@ date: Wed, 28 Oct 2026
        // crbug.com/522529331.
 -      base::android::device_info::is_desktop());
 +      base::android::device_info::is_desktop_false());
- #endif
- 
-   // TODO(rodneyding): This is a rare case for a stable feature
+   if (base::android::device_info::is_desktop() &&
+       !base::FeatureList::GetStateIfOverridden(
+            blink::features::kWebAudioBypassOutputBuffering)
 --- a/content/public/android/java/src/org/chromium/content/browser/ContentUiEventHandler.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/ContentUiEventHandler.java
 @@ -133,9 +133,10 @@ public class ContentUiEventHandler imple
@@ -5618,20 +5292,9 @@ date: Wed, 28 Oct 2026
    // On Android all pak files are inside the paks folder.
    extensions_shell_and_test_pak_path =
        extensions_shell_and_test_pak_path.Append(FILE_PATH_LITERAL("paks"));
---- a/gpu/config/gpu_finch_features.cc
-+++ b/gpu/config/gpu_finch_features.cc
-@@ -588,7 +588,7 @@ bool IsSkiaGraphiteSupportedByDevice() {
-   // Desktop Android isn't ready to pick up the fieldtrial_testing_config.json
-   // change that enables graphite. However, it's the same platform as regular
-   // Android and does. Skip enabling the feature there for now.
--  if (base::android::device_info::is_desktop()) {
-+  if (base::android::device_info::is_desktop_false()) {
-     return false;
-   }
- 
 --- a/media/audio/android/audio_manager_android.cc
 +++ b/media/audio/android/audio_manager_android.cc
-@@ -344,7 +344,7 @@ bool UseAAudioInput() {
+@@ -344,7 +344,7 @@
  // `kAAudioPerStreamDeviceSelection` is only enabled on Desktop devices for now.
  bool UseAAudioPerStreamDeviceSelection() {
    return UseAAudioInput() && UseAAudioOutput() &&
@@ -5640,10 +5303,10 @@ date: Wed, 28 Oct 2026
           base::FeatureList::IsEnabled(
               features::kAAudioPerStreamDeviceSelection);
  }
-@@ -406,7 +406,7 @@ AudioManagerAndroid::AudioManagerAndroid
-       communication_mode_is_on_(false),
-       output_volume_override_set_(false),
-       output_volume_override_(0) {
+@@ -404,7 +404,7 @@
+     AudioLogFactory* audio_log_factory)
+     : AudioManagerBase(std::move(audio_thread), audio_log_factory),
+       communication_mode_is_on_(false) {
 -  const int max_output_streams = base::android::device_info::is_desktop()
 +  const int max_output_streams = base::android::device_info::is_desktop_false()
                                       ? kDesktopMaxOutputStreams
@@ -5850,7 +5513,7 @@ date: Wed, 28 Oct 2026
          // Aggressively try to put it below the anchor. Put it above only if it would fit
 --- a/ui/android/javatests/src/org/chromium/ui/test/util/UiDisableIfSkipCheck.java
 +++ b/ui/android/javatests/src/org/chromium/ui/test/util/UiDisableIfSkipCheck.java
-@@ -28,17 +28,17 @@ public class UiDisableIfSkipCheck extend
+@@ -28,17 +28,17 @@
                  () -> {
                      switch (type) {
                          case DeviceFormFactor.PHONE:
@@ -5869,9 +5532,9 @@ date: Wed, 28 Oct 2026
                          case DeviceFormFactor.PHONE_OR_TABLET:
 -                            return !DeviceInfo.isDesktop();
 +                            return !DeviceInfo.isDesktopFalse();
+                         case DeviceFormFactor.AUTOMOTIVE:
+                             return DeviceInfo.isAutomotive();
                          default:
-                             return false;
-                     }
 --- a/ui/android/javatests/src/org/chromium/ui/test/util/UiRestriction.java
 +++ b/ui/android/javatests/src/org/chromium/ui/test/util/UiRestriction.java
 @@ -31,7 +31,7 @@ public final class UiRestriction {
@@ -5952,17 +5615,6 @@ date: Wed, 28 Oct 2026
          <if expr="not is_android">
            <structure type="chrome_html" name="IDR_FINGERPRINT_COMPLETE_CHECK_DARK" file="vector/common/check_dark.json" compress="gzip" />
            <structure type="chrome_html" name="IDR_FINGERPRINT_COMPLETE_CHECK_LIGHT" file="vector/common/check_light.json" compress="gzip" />
---- a/ui/webui/BUILD.gn
-+++ b/ui/webui/BUILD.gn
-@@ -38,7 +38,7 @@ if (use_blink) {
-       "//ui/webui/resources/js/metrics_reporter:mojo_bindings",
-     ]
- 
--    if ((!is_android && !is_ios) || is_desktop_android) {
-+    if ((!is_android && !is_ios) || is_desktop_android_thorium) {
-       public_deps +=
-           [ "//ui/webui/resources/cr_components/color_change_listener:mojom" ]
-       sources += [
 --- a/ui/webui/resources/BUILD.gn
 +++ b/ui/webui/resources/BUILD.gn
 @@ -51,7 +51,7 @@ generate_grd("build_grd") {
@@ -5985,17 +5637,6 @@ date: Wed, 28 Oct 2026
  
  mojom("mojo_bindings") {
    sources = [ "app_management.mojom" ]
---- a/ui/webui/resources/cr_components/color_change_listener/BUILD.gn
-+++ b/ui/webui/resources/cr_components/color_change_listener/BUILD.gn
-@@ -7,7 +7,7 @@ import("//mojo/public/tools/bindings/moj
- import("//ui/webui/resources/tools/build_webui.gni")
- import("//ui/webui/webui_features.gni")
- 
--assert((!is_android && !is_ios) || is_desktop_android)
-+assert((!is_android && !is_ios) || is_desktop_android_thorium)
- 
- mojom("mojom") {
-   sources = [ "color_change_listener.mojom" ]
 --- a/ui/webui/resources/cr_components/cr_lottie/BUILD.gn
 +++ b/ui/webui/resources/cr_components/cr_lottie/BUILD.gn
 @@ -5,7 +5,7 @@
@@ -6213,12 +5854,27 @@ date: Wed, 28 Oct 2026
  }
 --- a/ui/webui/webui_features.gni
 +++ b/ui/webui/webui_features.gni
-@@ -45,12 +45,12 @@ if (enable_cast_receiver || is_cast_andr
+@@ -37,7 +37,7 @@
+ 
+   # Enable the WebUI tab strip new tab button
+   # (chrome://tabstrip-ntb.top-chrome).
+-  enable_webui_tabstrip_ntb = is_desktop_android
++  enable_webui_tabstrip_ntb = is_desktop_android_thorium
+ }
+ 
+ if (enable_cast_receiver || is_cast_android || is_castos) {
+@@ -50,17 +50,17 @@
+     # Enable the WebUI version of the Bookmarks page.
+     enable_webui_bookmarks =
+         target_os == "win" || target_os == "mac" || target_os == "linux" ||
+-        target_os == "chromeos" || is_desktop_android
++        target_os == "chromeos" || is_desktop_android_thorium
+ 
      # Enable the WebUI version of the History page.
      enable_webui_history =
          target_os == "win" || target_os == "mac" || target_os == "linux" ||
 -        target_os == "chromeos" || is_desktop_android
-+        target_os == "chromeos" || is_desktop_android_false
++        target_os == "chromeos" || is_desktop_android_thorium
  
      # Enable the WebUI version of the New Tab Page.
      enable_webui_ntp =

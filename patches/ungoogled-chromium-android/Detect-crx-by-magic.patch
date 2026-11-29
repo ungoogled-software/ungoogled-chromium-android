@@ -12,7 +12,8 @@ accept the download as an extension if the target file starts with the
 CRX3 magic (Cr24), read at the COMPLETE download observer.
 
 ---
- 1 file changed, 18 insertions(+)
+extensions/browser/extension_util.cc | 18 ++++++++++++++++++
+1 file changed, 18 insertions(+)
 
 --- a/extensions/browser/extension_util.cc
 +++ b/extensions/browser/extension_util.cc
@@ -24,7 +25,7 @@ CRX3 magic (Cr24), read at the COMPLETE download observer.
  #include "base/no_destructor.h"
  #include "base/strings/string_util.h"
  #include "build/chromeos_buildflags.h"
-@@ -611,5 +612,22 @@ bool IsExtensionDownload(const download::DownloadItem& download_item) {
+@@ -621,6 +622,23 @@
    if (download_item.GetMimeType() == Extension::kMimeType) {
      return !ShouldDownloadAsRegularFile();
    }
@@ -47,3 +48,4 @@ CRX3 magic (Cr24), read at the COMPLETE download observer.
 +  }
    return false;
  }
+ 

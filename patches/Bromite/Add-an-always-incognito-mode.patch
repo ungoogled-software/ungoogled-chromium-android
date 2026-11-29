@@ -11,7 +11,7 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
 ---
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
-@@ -8,6 +8,7 @@ chrome_java_sources = [
+@@ -8,6 +8,7 @@
    "java/src/com/google/android/apps/chrome/appwidget/bookmarks/BookmarkThumbnailWidgetProvider.java",
    "java/src/org/chromium/chrome/browser/ActivityTabProvider.java",
    "java/src/org/chromium/chrome/browser/ActivityUtils.java",
@@ -21,7 +21,7 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
    "java/src/org/chromium/chrome/browser/BrowserExitReasonTracker.java",
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -52,6 +52,12 @@ found in the LICENSE file.
+@@ -52,6 +52,12 @@
          android:summary="@string/close_tabs_on_exit_summary"
          android:defaultValue="false" />
  
@@ -34,7 +34,7 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
      <org.chromium.components.browser_ui.settings.ChromeBasePreferenceCategory
          android:key="security_section"
        android:title="@string/security_section_title" />
---- /dev/null
+--- a/chrome/android/java/src/org/chromium/chrome/browser/AlwaysIncognitoLinkInterceptor.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/AlwaysIncognitoLinkInterceptor.java
 @@ -0,0 +1,75 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
@@ -114,7 +114,7 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
 +}
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
-@@ -35,6 +35,8 @@ import org.chromium.chrome.browser.tab.T
+@@ -35,6 +35,8 @@
  import org.chromium.chrome.browser.tab.TabAssociatedApp;
  import org.chromium.chrome.browser.tab.TabBuilder;
  import org.chromium.chrome.browser.tab.TabCreationState;
@@ -123,15 +123,15 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
  import org.chromium.chrome.browser.tab.TabDelegateFactory;
  import org.chromium.chrome.browser.tab.TabId;
  import org.chromium.chrome.browser.tab.TabLaunchType;
-@@ -73,6 +75,7 @@ public class ChromeTabCreator implements
+@@ -73,6 +75,7 @@
      private final Supplier<TabDelegateFactory> mTabDelegateFactorySupplier;
      private final OneshotSupplier<ProfileProvider> mProfileProviderSupplier;
      protected final boolean mIncognito;
 +    private final AlwaysIncognitoLinkInterceptor mExtraLogic;
      protected final AsyncTabParamsManager mAsyncTabParamsManager;
-     private final Supplier<TabModelSelector> mTabModelSelectorSupplier;
+     private final Supplier<@Nullable TabModelSelector> mTabModelSelectorSupplier;
      private final Supplier<@Nullable CompositorViewHolder> mCompositorViewHolderSupplier;
-@@ -94,6 +97,7 @@ public class ChromeTabCreator implements
+@@ -94,6 +97,7 @@
          mTabDelegateFactorySupplier = tabDelegateFactory;
          mProfileProviderSupplier = profileProviderSupplier;
          mIncognito = incognito;
@@ -139,7 +139,7 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
          mAsyncTabParamsManager = asyncTabParamsManager;
          mTabModelSelectorSupplier = tabModelSelectorSupplier;
          mCompositorViewHolderSupplier = compositorViewHolderSupplier;
-@@ -552,6 +556,7 @@ public class ChromeTabCreator implements
+@@ -467,6 +471,7 @@
              if (creationState == TabCreationState.LIVE_IN_FOREGROUND && !openInForeground) {
                  creationState = TabCreationState.LIVE_IN_BACKGROUND;
              }
@@ -149,7 +149,7 @@ Enable incognito custom tabs and fix crashes for incognito/custom tab intents (c
              return tab;
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -368,6 +368,12 @@ CHAR_LIMIT guidelines:
+@@ -368,6 +368,12 @@
        <message name ="IDS_SETTINGS_INCOGNITO_TAB_LOCK_TITLE" desc = "Title for a toggle in Settings that allows users to lock their existing Incognito tabs with a device reauthentication mechanism.">
          Lock Incognito tabs when you leave Chrome
        </message>

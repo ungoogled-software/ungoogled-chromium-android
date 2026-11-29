@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -323,11 +323,6 @@ void ChromeBrowserFieldTrials::RegisterF
+@@ -304,11 +304,6 @@
    // TODO(crbug.com/545760718): Remove when rollout is complete to all form
    // factors.
    feature_overrides.EnableFeature(chrome::android::kEnableAndroidSidePanel);
@@ -16,7 +16,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
    // donation are desktop devices.
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -528,8 +528,7 @@ BASE_FEATURE(kGlicMessageFirstFre, base:
+@@ -526,8 +526,7 @@
  // kill-switch for Glic and can be used in the future to handle unsupported
  // Chrome versions.
  BASE_FEATURE(kGlic,

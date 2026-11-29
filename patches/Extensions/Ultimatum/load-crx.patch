@@ -250,14 +250,12 @@ date: Thu, 1 Oct 2026
    static Promise<undefined> installDroppedFile();
 --- a/extensions/browser/extension_function_histogram_value.h
 +++ b/extensions/browser/extension_function_histogram_value.h
-@@ -2054,6 +2054,7 @@ enum HistogramValue {
-   ENTERPRISE_WEBRTC_GETSNAPSHOT = 1989,
-   AUTOFILLPRIVATE_GETDETAILSFORUPSERTPASS = 1990,
+@@ -2056,4 +2056,5 @@ enum HistogramValue {
    AUTOFILLPRIVATE_PRELOADDETAILSFORUPSERTPASS = 1991,
-+  DEVELOPERPRIVATE_LOADCRX = 1976,
+   EXPERIMENTALAIDATA_GETAPCSNAPSHOT = 1992,
+   EXPERIMENTALAIDATA_GETTEXTSURROUNDINGSELECTION = 1993,
++  DEVELOPERPRIVATE_LOADCRX = 1994,
    // Last entry: Add new entries above, then run:
-   // tools/metrics/histograms/update_extension_histograms.py
-   ENUM_BOUNDARY
 --- a/extensions/browser/extension_util.cc
 +++ b/extensions/browser/extension_util.cc
 @@ -603,10 +603,6 @@ bool ShouldDownloadAsRegularFile() {

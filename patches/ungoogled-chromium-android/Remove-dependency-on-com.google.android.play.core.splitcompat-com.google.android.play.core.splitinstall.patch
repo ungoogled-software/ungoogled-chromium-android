@@ -390,60 +390,47 @@ Subject: Remove dependency on com.google.android.play.core.splitcompat, com.goog
      public static boolean isInitialized() {
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -102,8 +102,6 @@ if (!limit_android_deps) {
-     preferred_dep = true
-     if (defined(playcore_target)) {
-       deps = [ playcore_target ]
--    } else {
--      deps = [ "//third_party/android_deps:com_google_android_play_feature_delivery_java" ]
-     }
+@@ -172,22 +172,6 @@
    }
  
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -205,23 +205,6 @@ template("define_autorolled_targets") {
- 
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
--    if (!defined(playcore_target)) {
--      android_aar_prebuilt("com_google_android_play_feature_delivery_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_play_feature_delivery/feature-delivery.aar"
--        info_path = "autorolled/committed/libs/com_google_android_play_feature_delivery/com_google_android_play_feature_delivery.info"
--        enable_bytecode_checks = false
--
--        # Target is swapped out when internal code is enabled.
--        # Please depend on //third_party/android_deps:playcore_java instead.
--        visibility = [ "//third_party/android_deps:*" ]
--        deps = [
--          "//third_party/android_deps:com_google_android_play_core_common_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
-     android_aar_prebuilt("com_google_ar_impress_java") {
-       aar_path = "autorolled/cipd/libs/com_google_ar_impress/impress.aar"
-       info_path = "autorolled/committed/libs/com_google_ar_impress/com_google_ar_impress.info"
-@@ -853,21 +836,6 @@ template("define_autorolled_targets") {
-     }
- 
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    android_aar_prebuilt("com_google_android_play_core_common_java") {
--      aar_path = "autorolled/cipd/libs/com_google_android_play_core_common/core-common.aar"
--      info_path = "autorolled/committed/libs/com_google_android_play_core_common/com_google_android_play_core_common.info"
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (!defined(playcore_target)) {
+-    android_aar_prebuilt("com_google_android_play_feature_delivery_java") {
+-      aar_path = "cipd/libs/com_google_android_play_feature_delivery/feature-delivery.aar"
+-      info_path = "committed/libs/com_google_android_play_feature_delivery/com_google_android_play_feature_delivery.info"
 -      enable_bytecode_checks = false
 -
--      # To remove visibility constraint, add this dependency to
--      # //third_party/android_deps/autorolled/build.gradle.template
--      visibility = [
--        ":*",
--        "//third_party/androidx:*",
+-      # Target is swapped out when internal code is enabled.
+-      # Please depend on //third_party/android_deps:playcore_java instead.
+-      visibility = [ "//third_party/android_deps:*" ]
+-      deps = [
+-        ":com_google_android_play_core_common_java",
 -      ]
 -    }
+-  }
 -
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
-     java_prebuilt("com_google_auto_auto_common_java") {
-       jar_path =
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   android_aar_prebuilt("com_google_ar_impress_java") {
+     aar_path = "cipd/libs/com_google_ar_impress/impress.aar"
+     info_path =
+@@ -798,20 +782,6 @@
+   }
+ 
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  android_aar_prebuilt("com_google_android_play_core_common_java") {
+-    aar_path = "cipd/libs/com_google_android_play_core_common/core-common.aar"
+-    info_path = "committed/libs/com_google_android_play_core_common/com_google_android_play_core_common.info"
+-    enable_bytecode_checks = false
+-
+-    # To remove visibility constraint, add this dependency to
+-    # //third_party/android_deps/build.gradle.template
+-    visibility = [
+-      ":*",
+-      "//third_party/androidx:*",
+-    ]
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   java_prebuilt("com_google_auto_auto_common_java") {
+     jar_path = "cipd/libs/com_google_auto_auto_common/auto-common.jar"
+     output_name = "com_google_auto_auto_common"

@@ -22,7 +22,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -321,7 +321,6 @@ if (_is_default_toolchain) {
+@@ -323,7 +323,6 @@
        ":xr_java",
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -32,7 +32,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "$google_play_services_package:google_play_services_vision_java",
 --- a/chrome/android/javatests/BUILD.gn
 +++ b/chrome/android/javatests/BUILD.gn
-@@ -55,7 +55,6 @@ android_library("chrome_test_java_helper
+@@ -55,7 +55,6 @@
    public_deps = [
      "$google_play_services_package:google_play_services_base_java",
      "$google_play_services_package:google_play_services_basement_java",
@@ -42,7 +42,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
      "//base:base_java_test_support",
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
-@@ -227,7 +227,6 @@ android_library("java") {
+@@ -233,7 +233,6 @@
  
    deps = [
      ":java_resources",
@@ -50,7 +50,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
      "$google_play_services_package:google_play_services_tasks_java",
      "//base:base_java",
      "//base:content_uri_utils_java",
-@@ -661,7 +660,6 @@ robolectric_library("junit") {
+@@ -677,7 +676,6 @@
    deps = [
      ":java",
      ":java_resources",
@@ -60,60 +60,55 @@ Subject: Remove dependency on com.google.android.gms.fido,
      "//base:base_java_test_support",
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
-@@ -13,12 +13,6 @@ import android.util.Base64;
+@@ -12,13 +12,6 @@
+ 
  import androidx.annotation.IntDef;
  import androidx.annotation.VisibleForTesting;
- 
+-
 -import com.google.android.gms.location.FusedLocationProviderClient;
 -import com.google.android.gms.location.Granularity;
 -import com.google.android.gms.location.LocationListener;
 -import com.google.android.gms.location.LocationRequest;
 -import com.google.android.gms.location.LocationServices;
--
+-import com.google.android.gms.location.Priority;
+ 
  import org.jni_zero.CalledByNative;
  import org.jni_zero.JniType;
+@@ -105,7 +98,6 @@
  
-@@ -97,7 +91,6 @@ public class GeolocationHeader {
- 
-     private static final String DUMMY_URL_QUERY = "some_query";
+     @VisibleForTesting static final float COARSE_LOCATION_ACCURACY_THRESHOLD_METERS = 2000f;
  
 -    private static final LocationListener sLocationListener = GeolocationHeader::onLocationUpdate;
      private static boolean sGeolocationPrimed;
      private static boolean sCurrentLocationRequested;
  
-@@ -151,44 +144,7 @@ public class GeolocationHeader {
-      * granularity matching the app's permission level.
+@@ -157,38 +149,7 @@
       */
      private static boolean startListeningForLocationUpdates(boolean requestCoarseLocation) {
--        if (sCurrentLocationRequested) return true;
+         if (sCurrentLocationRequested) return true;
 -        try (TraceEvent e =
 -                TraceEvent.scoped("GeolocationHeader.startListeningForLocationUpdates")) {
 -            FusedLocationProviderClient fusedLocationClient =
 -                    LocationServices.getFusedLocationProviderClient(
 -                            ContextUtils.getApplicationContext());
 -
--            long updateDuration =
--                    Duration.ofMinutes(OmniboxFeatures.sGeolocationRequestTimeoutMinutes.getValue())
--                            .toMillis();
 -            PostTask.postDelayedTask(
 -                    TaskTraits.UI_DEFAULT,
 -                    () -> {
 -                        sCurrentLocationRequested = false;
 -                    },
--                    updateDuration);
+-                    UPDATE_DURATION_MS);
 -
 -            int granularity =
 -                    requestCoarseLocation
 -                            ? Granularity.GRANULARITY_COARSE
 -                            : Granularity.GRANULARITY_PERMISSION_LEVEL;
 -
--            var locationRequest =
--                    new LocationRequest.Builder(
--                                    OmniboxFeatures.sGeolocationRequestUpdateInterval.getValue())
--                            .setDurationMillis(updateDuration)
--                            .setMaxUpdateAgeMillis(
--                                    OmniboxFeatures.sGeolocationRequestMaxLocationAge.getValue())
--                            .setPriority(OmniboxFeatures.sGeolocationRequestPriority.getValue())
+-            LocationRequest locationRequest =
+-                    new LocationRequest.Builder(UPDATE_INTERVAL_MS)
+-                            .setDurationMillis(UPDATE_DURATION_MS)
+-                            .setMaxUpdateAgeMillis(REFRESH_LOCATION_AGE)
+-                            .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
 -                            .setGranularity(granularity)
 -                            .build();
 -            fusedLocationClient.requestLocationUpdates(locationRequest, sLocationListener, null);
@@ -127,7 +122,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
          return sCurrentLocationRequested;
      }
  
-@@ -199,17 +155,9 @@ public class GeolocationHeader {
+@@ -199,15 +160,7 @@
              return;
          }
          if (!sCurrentLocationRequested) return;
@@ -136,15 +131,14 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -                        ContextUtils.getApplicationContext());
 -        fusedLocationClient.removeLocationUpdates(sLocationListener);
          sCurrentLocationRequested = false;
-     }
- 
--    private static void onLocationUpdate(Location location) {
--        sFusedLocation = location;
 -    }
 -
+-    private static void onLocationUpdate(Location location) {
+-        sFusedLocation = location;
+     }
+ 
      private static @HeaderState int geoHeaderStateForDse(
-             Profile profile, TemplateUrlService templateService) {
-         return geoHeaderStateForUrl(
+
 --- a/components/gcm_driver/instance_id/android/BUILD.gn
 +++ b/components/gcm_driver/instance_id/android/BUILD.gn
 @@ -16,7 +16,6 @@ generate_jni("test_support_jni_headers")
@@ -251,39 +245,9 @@ Subject: Remove dependency on com.google.android.gms.fido,
      }
  
      /** Fake subclasses can set {@link #sFakeFactoryForTesting} to an implementation of this. */
---- a/components/omnibox/common/BUILD.gn
-+++ b/components/omnibox/common/BUILD.gn
-@@ -64,7 +64,6 @@ if (is_android) {
-       ":jni_headers",
-     ]
-     deps = [
--      "$google_play_services_package:google_play_services_location_java",
-       "//base:base_java",
-       "//chrome/browser/feedback/android:java",
-       "//components/cached_flags:java",
---- a/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
-+++ b/components/omnibox/common/android/java/src/org/chromium/components/omnibox/OmniboxFeatures.java
-@@ -10,8 +10,6 @@ import android.text.format.DateUtils;
- 
- import androidx.annotation.IntDef;
- 
--import com.google.android.gms.location.Priority;
--
- import org.chromium.base.ContextUtils;
- import org.chromium.base.ResettersForTesting;
- import org.chromium.base.SysUtils;
-@@ -302,7 +300,7 @@ public class OmniboxFeatures {
-             newIntParam(
-                     sUseFusedLocationProvider,
-                     "geolocation_request_priority",
--                    Priority.PRIORITY_BALANCED_POWER_ACCURACY);
-+                    102 /* Priority.PRIORITY_BALANCED_POWER_ACCURACY */);
- 
-     public static final IntCachedFeatureParam sTouchDownTriggerMaxPrefetchesPerSession =
-             newIntParam(
 --- a/device/BUILD.gn
 +++ b/device/BUILD.gn
-@@ -525,7 +525,6 @@ if (is_android) {
+@@ -526,7 +526,6 @@
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -293,7 +257,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "//base:base_junit_test_support",
 --- a/services/BUILD.gn
 +++ b/services/BUILD.gn
-@@ -206,7 +206,6 @@ if (is_android) {
+@@ -203,7 +203,6 @@
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -303,7 +267,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "$google_play_services_package:google_play_services_vision_java",
 --- a/services/device/geolocation/BUILD.gn
 +++ b/services/device/geolocation/BUILD.gn
-@@ -165,7 +165,6 @@ if (is_android) {
+@@ -164,7 +164,6 @@
        ":geolocation_jni_headers",
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -311,8 +275,8 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "$google_play_services_package:google_play_services_tasks_java",
        "//base:base_java",
        "//build/android:build_java",
---- a/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java
-+++ b/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java
+--- a/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java	2026-11-28 23:03:46.440170088 +0100
++++ b/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java	2026-11-28 23:03:46.432622555 +0100
 @@ -4,35 +4,13 @@
  
  package org.chromium.device.geolocation;
@@ -349,7 +313,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
  
  /**
   * This is a LocationProvider using Google Play Services.
-@@ -43,243 +21,28 @@ import java.lang.annotation.RetentionPol
+@@ -43,231 +21,28 @@
  public class LocationProviderGmsCore implements LocationProvider {
      private static final String TAG = "LocationProvider";
  
@@ -453,18 +417,6 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -        } else {
 -            locationRequest = LocationRequest.create();
 -            locationRequest.setPriority(priority).setInterval(interval);
--        }
--
--        if (DeviceFeatureList.sGmsCoreLocationRequestParamOverride.isEnabled()) {
--            locationRequest =
--                    new LocationRequest.Builder(locationRequest)
--                            .setIntervalMillis(
--                                    DeviceFeatureList.sGmsCoreLocationRequestUpdateInterval
--                                            .getValue())
--                            .setMaxUpdateAgeMillis(
--                                    DeviceFeatureList.sGmsCoreLocationRequestMaxLocationAge
--                                            .getValue())
--                            .build();
 -        }
 -
 -        final boolean requestedHighAccuracy = enableHighAccuracy;
@@ -594,86 +546,71 @@ Subject: Remove dependency on com.google.android.gms.fido,
 +        return false;
      }
  }
---- a/third_party/android_deps/autorolled/BUILD.gn
-+++ b/third_party/android_deps/autorolled/BUILD.gn
-@@ -190,23 +190,6 @@ template("define_autorolled_targets") {
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
-     # instead.
-     if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_fido_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_fido/play-services-fido.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_fido/com_google_android_gms_play_services_fido.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
--          "//third_party/kotlin_stdlib:kotlin_stdlib_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
-       android_aar_prebuilt("google_play_services_identity_credentials_java") {
-         aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_identity_credentials/play-services-identity-credentials.aar"
-         info_path = "autorolled/committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
-@@ -218,56 +201,6 @@ template("define_autorolled_targets") {
-           "//third_party/kotlin_stdlib:kotlin_stdlib_java",
-         ]
-       }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_iid_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_iid/play-services-iid.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_iid/com_google_android_gms_play_services_iid.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/androidx:androidx_collection_collection_java",
--          "//third_party/androidx:androidx_core_core_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_instantapps_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_instantapps/play-services-instantapps.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_instantapps/com_google_android_gms_play_services_instantapps.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--        ]
--      }
--    }
--
--    # This is generated, do not edit. Update BuildConfigGenerator.groovy
--    # instead.
--    if (google_play_services_package == "//third_party/android_deps") {
--      android_aar_prebuilt("google_play_services_location_java") {
--        aar_path = "autorolled/cipd/libs/com_google_android_gms_play_services_location/play-services-location.aar"
--        info_path = "autorolled/committed/libs/com_google_android_gms_play_services_location/com_google_android_gms_play_services_location.info"
--        enable_bytecode_checks = false
--        deps = [
--          "$google_play_services_package:google_play_services_base_java",
--          "$google_play_services_package:google_play_services_basement_java",
--          "$google_play_services_package:google_play_services_tasks_java",
--          "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_android_java",
--          "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
--          "//third_party/kotlin_stdlib:kotlin_stdlib_java",
--        ]
--      }
-     }
+
+--- a/third_party/android_deps/BUILD.gn
++++ b/third_party/android_deps/BUILD.gn
+@@ -157,19 +157,6 @@
  
-     # This is generated, do not edit. Update BuildConfigGenerator.groovy
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_fido_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_fido/play-services-fido.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_fido/com_google_android_gms_play_services_fido.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+-        "//third_party/android_deps:kotlin_stdlib_java",
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+     android_aar_prebuilt("google_play_services_identity_credentials_java") {
+       aar_path = "cipd/libs/com_google_android_gms_play_services_identity_credentials/play-services-identity-credentials.aar"
+       info_path = "committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
+@@ -178,44 +165,6 @@
+         "//third_party/android_deps:kotlin_stdlib_java",
+       ]
+     }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_iid_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_iid/play-services-iid.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_iid/com_google_android_gms_play_services_iid.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        "//third_party/androidx:androidx_collection_collection_java",
+-        "//third_party/androidx:androidx_core_core_java",
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_instantapps_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_instantapps/play-services-instantapps.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_instantapps/com_google_android_gms_play_services_instantapps.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-      ]
+-    }
+-  }
+-
+-  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-  if (google_play_services_package == "//third_party/android_deps") {
+-    android_aar_prebuilt("google_play_services_location_java") {
+-      aar_path = "cipd/libs/com_google_android_gms_play_services_location/play-services-location.aar"
+-      info_path = "committed/libs/com_google_android_gms_play_services_location/com_google_android_gms_play_services_location.info"
+-      enable_bytecode_checks = false
+-      deps = [
+-        ":org_jetbrains_kotlinx_kotlinx_coroutines_android_java",
+-        ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+-        "//third_party/android_deps:kotlin_stdlib_java",
+-      ]
+-    }
+   }
+ 
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
