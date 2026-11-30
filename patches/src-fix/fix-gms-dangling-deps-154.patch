@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/android_webview/test/BUILD.gn
 +++ b/android_webview/test/BUILD.gn
-@@ -307,7 +307,6 @@
+@@ -307,7 +307,6 @@ base_webview_instrumentation_test_apk("w
  
    deps = [
      ":webview_compose_javatests",

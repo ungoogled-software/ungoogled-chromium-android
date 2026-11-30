@@ -1,5 +1,7 @@
 description: Detect CRX by magic
 author: PF4Public <PF4Public@users.noreply.github.com>
+author: bearinmindcat <bearincrypto@gmail.com>
+date: Sun, 29 Nov 2026
 
 Gate off-store CRX detection on the extension-mime-request-handling
 flag. Off-store hosts (e.g. GitHub Releases, used by extension
@@ -12,8 +14,7 @@ accept the download as an extension if the target file starts with the
 CRX3 magic (Cr24), read at the COMPLETE download observer.
 
 ---
-extensions/browser/extension_util.cc | 18 ++++++++++++++++++
-1 file changed, 18 insertions(+)
+ 1 file changed, 18 insertions(+)
 
 --- a/extensions/browser/extension_util.cc
 +++ b/extensions/browser/extension_util.cc
@@ -25,7 +26,7 @@ extensions/browser/extension_util.cc | 18 ++++++++++++++++++
  #include "base/no_destructor.h"
  #include "base/strings/string_util.h"
  #include "build/chromeos_buildflags.h"
-@@ -621,6 +622,23 @@
+@@ -621,6 +622,23 @@ bool IsExtensionDownload(const download:
    if (download_item.GetMimeType() == Extension::kMimeType) {
      return !ShouldDownloadAsRegularFile();
    }
@@ -39,8 +40,8 @@ extensions/browser/extension_util.cc | 18 ++++++++++++++++++
 +    base::File file(target_path, base::File::Flags::FLAG_OPEN |
 +                                  base::File::Flags::FLAG_READ);
 +    if (file.IsValid()) {
-+      char magic[4] = {0};
-+      if (file.Read(0, magic, 4) == 4 && magic[0] == 'C' && magic[1] == 'r' &&
++      uint8_t magic[4] = {0};
++      if (file.ReadAndCheck(0, magic) && magic[0] == 'C' && magic[1] == 'r' &&
 +          magic[2] == '2' && magic[3] == '4') {
 +        return true;
 +      }

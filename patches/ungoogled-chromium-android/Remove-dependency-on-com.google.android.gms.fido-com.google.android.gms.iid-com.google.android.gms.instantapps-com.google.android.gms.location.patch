@@ -3,6 +3,8 @@ Date: Sat, 2 Nov 2019 07:58:48 +0100
 Subject: Remove dependency on com.google.android.gms.fido,
  com.google.android.gms.iid, com.google.android.gms.instantapps,
  com.google.android.gms.location
+author: bearinmindcat <bearincrypto@gmail.com>
+date: Thu, 26 Nov 2026
 
 ---
   chrome/android/BUILD.gn                            |   1 -
@@ -22,7 +24,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -323,7 +323,6 @@
+@@ -323,7 +323,6 @@ if (_is_default_toolchain) {
        ":xr_java",
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -32,7 +34,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "$google_play_services_package:google_play_services_vision_java",
 --- a/chrome/android/javatests/BUILD.gn
 +++ b/chrome/android/javatests/BUILD.gn
-@@ -55,7 +55,6 @@
+@@ -55,7 +55,6 @@ android_library("chrome_test_java_helper
    public_deps = [
      "$google_play_services_package:google_play_services_base_java",
      "$google_play_services_package:google_play_services_basement_java",
@@ -42,7 +44,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
      "//base:base_java_test_support",
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
-@@ -233,7 +233,6 @@
+@@ -233,7 +233,6 @@ android_library("java") {
  
    deps = [
      ":java_resources",
@@ -50,7 +52,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
      "$google_play_services_package:google_play_services_tasks_java",
      "//base:base_java",
      "//base:content_uri_utils_java",
-@@ -677,7 +676,6 @@
+@@ -677,7 +676,6 @@ robolectric_library("junit") {
    deps = [
      ":java",
      ":java_resources",
@@ -60,21 +62,21 @@ Subject: Remove dependency on com.google.android.gms.fido,
      "//base:base_java_test_support",
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
-@@ -12,13 +12,6 @@
- 
+@@ -13,13 +13,6 @@ import android.util.Base64;
  import androidx.annotation.IntDef;
  import androidx.annotation.VisibleForTesting;
--
+ 
 -import com.google.android.gms.location.FusedLocationProviderClient;
 -import com.google.android.gms.location.Granularity;
 -import com.google.android.gms.location.LocationListener;
 -import com.google.android.gms.location.LocationRequest;
 -import com.google.android.gms.location.LocationServices;
 -import com.google.android.gms.location.Priority;
- 
+-
  import org.jni_zero.CalledByNative;
  import org.jni_zero.JniType;
-@@ -105,7 +98,6 @@
+ 
+@@ -105,7 +98,6 @@ public class GeolocationHeader {
  
      @VisibleForTesting static final float COARSE_LOCATION_ACCURACY_THRESHOLD_METERS = 2000f;
  
@@ -82,10 +84,11 @@ Subject: Remove dependency on com.google.android.gms.fido,
      private static boolean sGeolocationPrimed;
      private static boolean sCurrentLocationRequested;
  
-@@ -157,38 +149,7 @@
+@@ -156,39 +148,7 @@ public class GeolocationHeader {
+      * granularity matching the app's permission level.
       */
      private static boolean startListeningForLocationUpdates(boolean requestCoarseLocation) {
-         if (sCurrentLocationRequested) return true;
+-        if (sCurrentLocationRequested) return true;
 -        try (TraceEvent e =
 -                TraceEvent.scoped("GeolocationHeader.startListeningForLocationUpdates")) {
 -            FusedLocationProviderClient fusedLocationClient =
@@ -122,7 +125,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
          return sCurrentLocationRequested;
      }
  
-@@ -199,15 +160,7 @@
+@@ -199,17 +159,9 @@ public class GeolocationHeader {
              return;
          }
          if (!sCurrentLocationRequested) return;
@@ -131,14 +134,15 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -                        ContextUtils.getApplicationContext());
 -        fusedLocationClient.removeLocationUpdates(sLocationListener);
          sCurrentLocationRequested = false;
--    }
--
--    private static void onLocationUpdate(Location location) {
--        sFusedLocation = location;
      }
  
+-    private static void onLocationUpdate(Location location) {
+-        sFusedLocation = location;
+-    }
+-
      private static @HeaderState int geoHeaderStateForDse(
-
+             Profile profile, TemplateUrlService templateService) {
+         return geoHeaderStateForUrl(
 --- a/components/gcm_driver/instance_id/android/BUILD.gn
 +++ b/components/gcm_driver/instance_id/android/BUILD.gn
 @@ -16,7 +16,6 @@ generate_jni("test_support_jni_headers")
@@ -247,7 +251,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
      /** Fake subclasses can set {@link #sFakeFactoryForTesting} to an implementation of this. */
 --- a/device/BUILD.gn
 +++ b/device/BUILD.gn
-@@ -526,7 +526,6 @@
+@@ -526,7 +526,6 @@ if (is_android) {
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -257,7 +261,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "//base:base_junit_test_support",
 --- a/services/BUILD.gn
 +++ b/services/BUILD.gn
-@@ -203,7 +203,6 @@
+@@ -203,7 +203,6 @@ if (is_android) {
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -267,7 +271,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "$google_play_services_package:google_play_services_vision_java",
 --- a/services/device/geolocation/BUILD.gn
 +++ b/services/device/geolocation/BUILD.gn
-@@ -164,7 +164,6 @@
+@@ -163,7 +163,6 @@ if (is_android) {
        ":geolocation_jni_headers",
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -275,8 +279,8 @@ Subject: Remove dependency on com.google.android.gms.fido,
        "$google_play_services_package:google_play_services_tasks_java",
        "//base:base_java",
        "//build/android:build_java",
---- a/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java	2026-11-28 23:03:46.440170088 +0100
-+++ b/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java	2026-11-28 23:03:46.432622555 +0100
+--- a/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java
++++ b/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java
 @@ -4,35 +4,13 @@
  
  package org.chromium.device.geolocation;
@@ -313,7 +317,7 @@ Subject: Remove dependency on com.google.android.gms.fido,
  
  /**
   * This is a LocationProvider using Google Play Services.
-@@ -43,231 +21,28 @@
+@@ -43,231 +21,28 @@ import java.lang.annotation.RetentionPol
  public class LocationProviderGmsCore implements LocationProvider {
      private static final String TAG = "LocationProvider";
  
@@ -546,10 +550,9 @@ Subject: Remove dependency on com.google.android.gms.fido,
 +        return false;
      }
  }
-
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -157,19 +157,6 @@
+@@ -159,22 +159,6 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (google_play_services_package == "//third_party/android_deps") {
@@ -559,6 +562,9 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -      enable_bytecode_checks = false
 -      deps = [
 -        ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -        "//third_party/android_deps:kotlin_stdlib_java",
 -      ]
 -    }
@@ -569,10 +575,13 @@ Subject: Remove dependency on com.google.android.gms.fido,
      android_aar_prebuilt("google_play_services_identity_credentials_java") {
        aar_path = "cipd/libs/com_google_android_gms_play_services_identity_credentials/play-services-identity-credentials.aar"
        info_path = "committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
-@@ -178,44 +165,6 @@
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-     }
+@@ -183,53 +167,6 @@ if (!limit_android_deps) {
+         "$google_play_services_package:google_play_services_base_java",
+         "$google_play_services_package:google_play_services_basement_java",
+         "$google_play_services_package:google_play_services_tasks_java",
+-        "//third_party/android_deps:kotlin_stdlib_java",
+-      ]
+-    }
 -  }
 -
 -  # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -582,6 +591,9 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -      info_path = "committed/libs/com_google_android_gms_play_services_iid/com_google_android_gms_play_services_iid.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -        "//third_party/androidx:androidx_collection_collection_java",
 -        "//third_party/androidx:androidx_core_core_java",
 -      ]
@@ -595,6 +607,9 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -      info_path = "committed/libs/com_google_android_gms_play_services_instantapps/com_google_android_gms_play_services_instantapps.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -      ]
 -    }
 -  }
@@ -608,9 +623,9 @@ Subject: Remove dependency on com.google.android.gms.fido,
 -      deps = [
 -        ":org_jetbrains_kotlinx_kotlinx_coroutines_android_java",
 -        ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
--        "//third_party/android_deps:kotlin_stdlib_java",
--      ]
--    }
-   }
- 
-   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
+         "//third_party/android_deps:kotlin_stdlib_java",
+       ]
+     }

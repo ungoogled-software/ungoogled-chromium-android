@@ -9,7 +9,7 @@ Subject: Add flag to disable WebGL
 
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -5408,6 +5408,9 @@
+@@ -5408,6 +5408,9 @@ const FeatureEntry kFeatureEntries[] = {
  // //tools/flags/generate_unexpire_flags.py.
  #include "build/chromeos_buildflags.h"
  #include "chrome/browser/unexpire_flags_gen.inc"
@@ -34,7 +34,7 @@ Subject: Add flag to disable WebGL
      // This is a web-developer facing flag and should not be removed.
 --- a/chrome/browser/flag_descriptions.h
 +++ b/chrome/browser/flag_descriptions.h
-@@ -597,6 +597,10 @@
+@@ -597,6 +597,10 @@ inline constexpr char kDisableAutofillSt
      "When enabled, the Autofill strike system will not block a feature from "
      "being offered.";
  

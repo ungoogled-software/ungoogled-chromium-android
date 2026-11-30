@@ -18,7 +18,7 @@ date: Thu, 1 Oct 2026
  }
  
  // Tests can call this method to inject a mock ExtensionInstallPrompt
-@@ -120,10 +118,7 @@ scoped_refptr<extensions::CrxInstaller>
+@@ -121,10 +119,7 @@ scoped_refptr<extensions::CrxInstaller>
  }
  
  bool IsTrustedExtensionDownload(Profile* profile, const DownloadItem& item) {
@@ -32,7 +32,7 @@ date: Thu, 1 Oct 2026
  std::unique_ptr<base::AutoReset<bool>> OverrideOffstoreInstallAllowedForTesting(
 --- a/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
 +++ b/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
-@@ -1056,6 +1056,81 @@ void DeveloperPrivateLoadUnpackedFunctio
+@@ -1058,6 +1058,81 @@ void DeveloperPrivateLoadUnpackedFunctio
    Release();  // Balanced in Run().
  }
  
@@ -250,15 +250,17 @@ date: Thu, 1 Oct 2026
    static Promise<undefined> installDroppedFile();
 --- a/extensions/browser/extension_function_histogram_value.h
 +++ b/extensions/browser/extension_function_histogram_value.h
-@@ -2056,4 +2056,5 @@ enum HistogramValue {
+@@ -2056,6 +2056,7 @@ enum HistogramValue {
    AUTOFILLPRIVATE_PRELOADDETAILSFORUPSERTPASS = 1991,
    EXPERIMENTALAIDATA_GETAPCSNAPSHOT = 1992,
    EXPERIMENTALAIDATA_GETTEXTSURROUNDINGSELECTION = 1993,
-+  DEVELOPERPRIVATE_LOADCRX = 1994,
++  DEVELOPERPRIVATE_LOADCRX = 1976,
    // Last entry: Add new entries above, then run:
+   // tools/metrics/histograms/update_extension_histograms.py
+   ENUM_BOUNDARY
 --- a/extensions/browser/extension_util.cc
 +++ b/extensions/browser/extension_util.cc
-@@ -603,10 +603,6 @@ bool ShouldDownloadAsRegularFile() {
+@@ -614,10 +614,6 @@ bool ShouldDownloadAsRegularFile() {
  }
  
  bool IsExtensionDownload(const download::DownloadItem& download_item) {

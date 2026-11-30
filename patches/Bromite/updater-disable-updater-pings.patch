@@ -12,7 +12,7 @@ Chromium would still send background requests. Kill it.
 
 --- a/components/component_updater/component_updater_url_constants.cc
 +++ b/components/component_updater/component_updater_url_constants.cc
-@@ -15,9 +15,9 @@
+@@ -15,9 +15,9 @@ namespace component_updater {
  // The value of |kDefaultUrlSource| can be overridden with
  // --component-updater=url-source=someurl.
  const char kUpdaterJSONDefaultUrl[] =
@@ -26,7 +26,7 @@ Chromium would still send background requests. Kill it.
  }  // namespace component_updater
 --- a/components/component_updater/configurator_impl.cc
 +++ b/components/component_updater/configurator_impl.cc
-@@ -40,8 +40,7 @@
+@@ -40,8 +40,7 @@ ConfiguratorImpl::ConfiguratorImpl(
      : background_downloads_enabled_(config_policy.BackgroundDownloadsEnabled()),
        deltas_enabled_(config_policy.DeltaUpdatesEnabled()),
        fast_update_(config_policy.FastUpdate()),
@@ -36,7 +36,7 @@ Chromium would still send background requests. Kill it.
        url_source_override_(config_policy.UrlSourceOverride()),
        initial_delay_(config_policy.InitialDelay()) {
    if (config_policy.TestRequest()) {
-@@ -83,9 +82,6 @@
+@@ -83,9 +82,6 @@ std::vector<GURL> ConfiguratorImpl::Upda
  
    std::vector<GURL> urls{GURL(kUpdaterJSONDefaultUrl),
                           GURL(kUpdaterJSONFallbackUrl)};
@@ -48,7 +48,7 @@ Chromium would still send background requests. Kill it.
  }
 --- a/components/component_updater/configurator_impl.h
 +++ b/components/component_updater/configurator_impl.h
-@@ -110,7 +110,6 @@
+@@ -110,7 +110,6 @@ class ConfiguratorImpl {
    const bool deltas_enabled_;
    const bool fast_update_;
    const bool pings_enabled_;

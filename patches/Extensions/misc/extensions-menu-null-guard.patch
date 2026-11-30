@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -4800,6 +4800,15 @@ public class ChromeTabbedActivity extend
+@@ -4805,8 +4805,17 @@ public class ChromeTabbedActivity extend
          } else if (id == R.id.extensions_menu_menu_id) {
              ExtensionsToolbarCoordinator coordinator =
                      assumeNonNull(getToolbarManager()).getExtensionsToolbarCoordinator();
@@ -20,3 +20,5 @@ author: bearinmindcat <bearincrypto@gmail.com>
 +                                getCurrentTabModel().isIncognito() ? null : currentTab);
 +            }
              RecordUserAction.record("MobileMenuExtensionsMenu");
+         } else if (id == R.id.manage_extensions_menu_id) {
+             LoadUrlParams params =

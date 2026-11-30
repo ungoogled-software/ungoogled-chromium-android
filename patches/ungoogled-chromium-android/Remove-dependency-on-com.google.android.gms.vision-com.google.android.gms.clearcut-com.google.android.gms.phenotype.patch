@@ -2,6 +2,8 @@ From: Wengling Chen <feiyu2817@gmail.com>
 Date: Fri, 1 Nov 2019 23:10:47 +0100
 Subject: Remove dependency on com.google.android.gms.vision,
  com.google.android.gms.clearcut, com.google.android.gms.phenotype
+author: bearinmindcat <bearincrypto@gmail.com>
+date: Thu, 26 Nov 2026
 
 ---
   chrome/android/BUILD.gn                            |   2 -
@@ -17,7 +19,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -324,8 +324,6 @@
+@@ -324,8 +324,6 @@ if (_is_default_toolchain) {
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
        "$google_play_services_package:google_play_services_tasks_java",
@@ -28,7 +30,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        "//base:process_launcher_java",
 --- a/services/BUILD.gn
 +++ b/services/BUILD.gn
-@@ -204,8 +204,6 @@
+@@ -204,8 +204,6 @@ if (is_android) {
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
        "$google_play_services_package:google_play_services_tasks_java",
@@ -37,7 +39,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        "//base:base_java",
        "//base:base_java_test_support",
        "//base:base_junit_test_support",
-@@ -247,8 +245,6 @@
+@@ -247,8 +245,6 @@ if (is_android) {
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -48,7 +50,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        "//mojo/public/java:base_java",
 --- a/services/shape_detection/BUILD.gn
 +++ b/services/shape_detection/BUILD.gn
-@@ -135,8 +135,6 @@
+@@ -130,8 +130,6 @@ if (is_android) {
      deps = [
        "$google_play_services_package:google_play_services_base_java",
        "$google_play_services_package:google_play_services_basement_java",
@@ -392,7 +394,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
  import org.chromium.mojo.system.MojoException;
  import org.chromium.shape_detection.mojom.TextDetection;
  import org.chromium.shape_detection.mojom.TextDetectionResult;
-@@ -28,53 +16,12 @@
+@@ -28,69 +16,21 @@ import org.chromium.shape_detection.mojo
  public class TextDetectionImpl implements TextDetection {
      private static final String TAG = "TextDetectionImpl";
  
@@ -449,10 +451,12 @@ Subject: Remove dependency on com.google.android.gms.vision,
      }
  
      @Override
-@@ -84,13 +31,11 @@
-         // failure.
-         // TODO(crbug.com/556760835): Migrate to com.google.mlkit.vision.text to
-         // support async readiness checks and resolve once download completes.
+     public void ensureReady(EnsureReady_Response callback) {
+-        // The legacy Play Services Vision API only provides a synchronous
+-        // isOperational() check without callbacks for download progress or
+-        // failure.
+-        // TODO(crbug.com/556760835): Migrate to com.google.mlkit.vision.text to
+-        // support async readiness checks and resolve once download completes.
 -        callback.call(mTextRecognizer.isOperational());
 +        callback.call(false);
      }
@@ -465,7 +469,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
  
      @Override
      public void onConnectionError(MojoException e) {
-@@ -98,12 +43,8 @@
+@@ -98,11 +38,7 @@ public class TextDetectionImpl implement
      }
  
      public static @Nullable TextDetection create() {
@@ -479,11 +483,9 @@ Subject: Remove dependency on com.google.android.gms.vision,
 +        return null;
      }
  }
- 
-
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -190,31 +190,6 @@
+@@ -198,36 +198,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -493,6 +495,8 @@ Subject: Remove dependency on com.google.android.gms.vision,
 -      info_path = "committed/libs/com_google_android_gms_play_services_vision/com_google_android_gms_play_services_vision.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
 -        "$google_play_services_package:google_play_services_vision_common_java",
 -      ]
 -    }
@@ -505,7 +509,10 @@ Subject: Remove dependency on com.google.android.gms.vision,
 -      info_path = "committed/libs/com_google_android_gms_play_services_vision_common/com_google_android_gms_play_services_vision_common.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
 -        "$google_play_services_package:google_play_services_clearcut_java",
+-        "$google_play_services_package:google_play_services_flags_java",
 -        "$google_play_services_package:google_play_services_phenotype_java",
 -      ]
 -    }
@@ -515,7 +522,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
    if (!defined(material_design_target)) {
      android_aar_prebuilt("com_google_android_material_material_java") {
        aar_path = "cipd/libs/com_google_android_material_material/material.aar"
-@@ -906,26 +881,6 @@
+@@ -931,29 +901,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -532,7 +539,10 @@ Subject: Remove dependency on com.google.android.gms.vision,
 -        "//third_party/androidx:*",
 -      ]
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
 -        "$google_play_services_package:google_play_services_phenotype_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -        "//third_party/androidx:androidx_core_core_java",
 -      ]
 -    }
@@ -544,7 +554,7 @@ Subject: Remove dependency on com.google.android.gms.vision,
        aar_path = "cipd/libs/com_google_android_gms_play_services_cloud_messaging/play-services-cloud-messaging.aar"
 --- a/third_party/cardboard/BUILD.gn
 +++ b/third_party/cardboard/BUILD.gn
-@@ -53,8 +53,6 @@
+@@ -53,8 +53,6 @@ android_library("cardboard_java") {
      ":cardboard_resources",
      "$google_play_services_package:google_play_services_base_java",
      "$google_play_services_package:google_play_services_basement_java",

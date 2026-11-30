@@ -1,6 +1,8 @@
 From: Wengling Chen <feiyu2817@gmail.com>
 Date: Sat, 2 Nov 2019 07:56:44 +0100
 Subject: Remove dependency on com.google.android.gms.gcm
+author: bearinmindcat <bearincrypto@gmail.com>
+date: Thu, 26 Nov 2026
 
 It also disalbes Snippets, auto-update of offline pages and launching browser from background service.
 The snippets are already disabled in native codes, this will disable it on Java level.
@@ -13,7 +15,7 @@ The snippets are already disabled in native codes, this will disable it on Java 
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -326,7 +326,6 @@
+@@ -326,7 +326,6 @@ if (_is_default_toolchain) {
        "$google_play_services_package:google_play_services_basement_java",
        "$google_play_services_package:google_play_services_cast_framework_java",
        "$google_play_services_package:google_play_services_cast_java",
@@ -21,7 +23,7 @@ The snippets are already disabled in native codes, this will disable it on Java 
        "$google_play_services_package:google_play_services_iid_java",
        "$google_play_services_package:google_play_services_tasks_java",
        "$google_play_services_package:google_play_services_vision_common_java",
-@@ -2054,7 +2053,6 @@
+@@ -2054,7 +2053,6 @@ if (_is_default_toolchain) {
      ]
      deps = [
        ":chrome_java",
@@ -31,7 +33,7 @@ The snippets are already disabled in native codes, this will disable it on Java 
        "//build/android:build_java",
 --- a/chrome/android/javatests/BUILD.gn
 +++ b/chrome/android/javatests/BUILD.gn
-@@ -57,7 +57,6 @@
+@@ -57,7 +57,6 @@ android_library("chrome_test_java_helper
      "$google_play_services_package:google_play_services_basement_java",
      "$google_play_services_package:google_play_services_cast_framework_java",
      "$google_play_services_package:google_play_services_cast_java",
@@ -41,7 +43,7 @@ The snippets are already disabled in native codes, this will disable it on Java 
      "//base:base_java",
 --- a/chrome/android/junit/BUILD.gn
 +++ b/chrome/android/junit/BUILD.gn
-@@ -51,7 +51,6 @@
+@@ -51,7 +51,6 @@ if (is_android) {
        "$google_play_services_package:google_play_services_basement_java",
        "$google_play_services_package:google_play_services_cast_framework_java",
        "$google_play_services_package:google_play_services_cast_java",
@@ -51,78 +53,7 @@ The snippets are already disabled in native codes, this will disable it on Java 
        "//base:base_java_test_support",
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -125,8 +125,6 @@
-       deps = [
-         "$google_play_services_package:google_play_services_auth_api_phone_java",
-         "$google_play_services_package:google_play_services_auth_base_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_fido_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/androidx:androidx_fragment_fragment_java",
-@@ -144,8 +142,6 @@
-       deps = [
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_play_services_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-@@ -159,8 +155,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_auth_base/com_google_android_gms_play_services_auth_base.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-         "//third_party/androidx:androidx_collection_collection_java",
-@@ -175,8 +169,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_auth_blockstore/com_google_android_gms_play_services_auth_blockstore.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-@@ -190,7 +182,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_base/com_google_android_gms_play_services_base.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/androidx:androidx_collection_collection_java",
-         "//third_party/androidx:androidx_core_core_java",
-@@ -231,8 +222,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_cast/com_google_android_gms_play_services_cast.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-         "//third_party/androidx:androidx_core_core_java",
-@@ -251,8 +240,6 @@
-         "$google_play_services_package:google_android_datatransport_transport_api_java",
-         "$google_play_services_package:google_android_datatransport_transport_backend_cct_java",
-         "$google_play_services_package:google_android_datatransport_transport_runtime_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_cast_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:guava_java",
-@@ -277,8 +264,6 @@
-       enable_bytecode_checks = false
-       deps = [
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-@@ -287,30 +272,11 @@
+@@ -287,24 +287,6 @@ if (!limit_android_deps) {
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
    if (google_play_services_package == "//third_party/android_deps") {
@@ -134,6 +65,7 @@ The snippets are already disabled in native codes, this will disable it on Java 
 -        "$google_play_services_package:google_play_services_base_java",
 -        "$google_play_services_package:google_play_services_basement_java",
 -        "$google_play_services_package:google_play_services_iid_java",
+-        "$google_play_services_package:google_play_services_stats_java",
 -        "//third_party/androidx:androidx_collection_collection_java",
 -        "//third_party/androidx:androidx_core_core_java",
 -        "//third_party/androidx:androidx_legacy_legacy_support_core_utils_java",
@@ -146,190 +78,3 @@ The snippets are already disabled in native codes, this will disable it on Java 
      android_aar_prebuilt("google_play_services_identity_credentials_java") {
        aar_path = "cipd/libs/com_google_android_gms_play_services_identity_credentials/play-services-identity-credentials.aar"
        info_path = "committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-@@ -324,8 +290,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_iid/com_google_android_gms_play_services_iid.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/androidx:androidx_collection_collection_java",
-         "//third_party/androidx:androidx_core_core_java",
-@@ -340,8 +304,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_instantapps/com_google_android_gms_play_services_instantapps.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-       ]
-     }
-@@ -356,8 +318,6 @@
-       deps = [
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_android_java",
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-@@ -382,8 +342,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_time/com_google_android_gms_play_services_time.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-       ]
-     }
-@@ -396,8 +354,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_vision/com_google_android_gms_play_services_vision.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_vision_common_java",
-       ]
-     }
-@@ -410,8 +366,6 @@
-       info_path = "committed/libs/com_google_android_gms_play_services_vision_common/com_google_android_gms_play_services_vision_common.info"
-       enable_bytecode_checks = false
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_clearcut_java",
-         "$google_play_services_package:google_play_services_phenotype_java",
-       ]
-@@ -481,7 +435,6 @@
-       visibility = [ "//third_party/android_deps:*" ]
-       deps = [
-         ":com_google_android_play_core_common_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-       ]
-     }
-@@ -499,7 +452,6 @@
-       visibility = [ "//third_party/android_deps:*" ]
-       deps = [
-         ":com_google_android_play_core_common_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-       ]
-     }
-@@ -512,7 +464,6 @@
-     enable_bytecode_checks = false
-     deps = [
-       ":com_google_android_play_core_common_java",
--      "$google_play_services_package:google_play_services_basement_java",
-       "$google_play_services_package:google_play_services_tasks_java",
-     ]
-   }
-@@ -592,7 +543,6 @@
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_play_services_java",
-         "$google_play_services_package:google_firebase_firebase_annotations_java",
-         "$google_play_services_package:google_firebase_firebase_components_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-         "//third_party/androidx:androidx_annotation_annotation_java",
-@@ -641,8 +591,6 @@
-         "$google_play_services_package:google_firebase_firebase_installations_interop_java",
-         "$google_play_services_package:google_firebase_firebase_installations_java",
-         "$google_play_services_package:google_firebase_firebase_measurement_connector_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_cloud_messaging_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-@@ -708,8 +656,6 @@
-         "$google_play_services_package:google_firebase_firebase_components_java",
-         "$google_play_services_package:google_firebase_firebase_encoders_java",
-         "$google_play_services_package:google_firebase_firebase_encoders_json_java",
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/androidx:androidx_appcompat_appcompat_java",
-         "//third_party/androidx:androidx_core_core_java",
-@@ -726,7 +672,6 @@
-       deps = [
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
-         ":org_jetbrains_kotlinx_kotlinx_coroutines_guava_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-       ]
-     }
-@@ -749,7 +694,6 @@
-         "$google_play_services_package:google_android_datatransport_transport_runtime_java",
-         "$google_play_services_package:google_firebase_firebase_encoders_java",
-         "$google_play_services_package:google_firebase_firebase_encoders_json_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/android_deps:guava_java",
-         "//third_party/android_deps:kotlin_stdlib_java",
-@@ -1294,8 +1238,6 @@
-         "//third_party/androidx:*",
-       ]
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_phenotype_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/androidx:androidx_core_core_java",
-@@ -1317,8 +1259,6 @@
-         "//third_party/androidx:*",
-       ]
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-       ]
-     }
-@@ -1338,8 +1278,6 @@
-         "//third_party/androidx:*",
-       ]
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-       ]
-     }
-   }
-@@ -1358,8 +1296,6 @@
-         "//third_party/androidx:*",
-       ]
-       deps = [
--        "$google_play_services_package:google_play_services_base_java",
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-         "//third_party/androidx:androidx_core_core_java",
-       ]
-@@ -1380,7 +1316,6 @@
-         "//third_party/androidx:*",
-       ]
-       deps = [
--        "$google_play_services_package:google_play_services_basement_java",
-         "//third_party/androidx:androidx_legacy_legacy_support_core_utils_java",
-       ]
-     }
-@@ -1604,7 +1539,6 @@
-         "//third_party/androidx:*",
-       ]
-       deps = [
--        "$google_play_services_package:google_play_services_basement_java",
-         "$google_play_services_package:google_play_services_tasks_java",
-       ]
-     }
-@@ -1647,7 +1581,6 @@
-       ]
-       deps = [
-         "$google_play_services_package:google_firebase_firebase_annotations_java",
--        "$google_play_services_package:google_play_services_basement_java",
-       ]
-     }
-   }

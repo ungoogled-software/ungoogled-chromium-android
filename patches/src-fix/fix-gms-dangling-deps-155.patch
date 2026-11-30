@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/components/fcm/android/BUILD.gn
 +++ b/components/fcm/android/BUILD.gn
-@@ -11,9 +11,6 @@
+@@ -11,9 +11,6 @@ generate_jni("jni_headers") {
  
  android_library("fcm_java") {
    deps = [
@@ -12,7 +12,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
      "//base:base_java",
      "//build/android:build_java",
      "//third_party/androidx:androidx_annotation_annotation_java",
-@@ -34,9 +31,6 @@
+@@ -34,9 +31,6 @@ robolectric_library("components_fcm_juni
    ]
    deps = [
      ":fcm_java",
@@ -141,7 +141,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
  }
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -156,22 +156,6 @@
+@@ -156,24 +156,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -156,6 +156,8 @@ author: bearinmindcat <bearincrypto@gmail.com>
 -      visibility = [ "//third_party/android_deps:*" ]
 -      deps = [
 -        ":com_google_android_play_core_common_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -      ]
 -    }
 -  }
@@ -164,3 +166,16 @@ author: bearinmindcat <bearincrypto@gmail.com>
    android_aar_prebuilt("com_google_ar_impress_java") {
      aar_path = "cipd/libs/com_google_ar_impress/impress.aar"
      info_path =
+--- a/third_party/android_deps/overrides.gni
++++ b/third_party/android_deps/overrides.gni
+@@ -121,10 +121,6 @@ template("define_override_android_deps_t
+       preferred_dep = true
+       if (defined(playcore_app_update_target)) {
+         deps = [ playcore_app_update_target ]
+-      } else {
+-        deps = [
+-          "//third_party/android_deps:com_google_android_play_app_update_java",
+-        ]
+       }
+     }
+ 

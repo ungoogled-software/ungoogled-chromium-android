@@ -30,7 +30,7 @@ date: Tue, 22 Jul 2026
  #include "third_party/blink/public/common/global_privacy_control/global_privacy_control_util.h"
  #include "third_party/blink/public/common/loader/loader_constants.h"
  #include "third_party/blink/public/common/renderer_preferences/renderer_preferences.h"
-@@ -52,7 +54,8 @@
+@@ -52,7 +54,8 @@ void UpdateAdditionalHeadersForBrowserIn
    // remove it for the time being. If you're reading this, consider building
    // permissions policies for workers and/or deprecating this inclusion.
    if (is_for_worker_script &&
@@ -42,7 +42,7 @@ date: Tue, 22 Jul 2026
      }
 --- a/services/network/public/cpp/features.cc
 +++ b/services/network/public/cpp/features.cc
-@@ -26,6 +26,9 @@
+@@ -26,6 +26,9 @@ BASE_FEATURE(kNoCrossOriginReferrers,
  
  BASE_FEATURE(kNetworkErrorLogging, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -54,7 +54,7 @@ date: Tue, 22 Jul 2026
  // Based on the field trial parameters, this feature will override the value of
 --- a/services/network/public/cpp/features.h
 +++ b/services/network/public/cpp/features.h
-@@ -21,6 +21,8 @@
+@@ -21,6 +21,8 @@ COMPONENT_EXPORT(NETWORK_CPP_FLAGS_AND_S
  COMPONENT_EXPORT(NETWORK_CPP_FLAGS_AND_SWITCHES)
  BASE_DECLARE_FEATURE(kNetworkErrorLogging);
  COMPONENT_EXPORT(NETWORK_CPP_FLAGS_AND_SWITCHES)
@@ -65,7 +65,7 @@ date: Tue, 22 Jul 2026
  BASE_DECLARE_FEATURE(kThrottleDelayable);
 --- a/third_party/blink/renderer/core/loader/frame_fetch_context.cc
 +++ b/third_party/blink/renderer/core/loader/frame_fetch_context.cc
-@@ -829,7 +829,9 @@
+@@ -829,7 +829,9 @@ void FrameFetchContext::AddClientHintsIf
      }
    }
  

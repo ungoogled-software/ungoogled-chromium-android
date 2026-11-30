@@ -1,5 +1,6 @@
 src-fix/android-rlz-fix-missing-variable.patch
 src-fix/fix-null-mInstanceID.patch
+src-fix/fix-prefs.patch
 src-fix/fix-search-template.patch
 src-fix/fix-safe-browsing.patch
 src-fix/fix-safe-browsing-android-gn.patch
@@ -12,6 +13,8 @@ src-fix/fix-safebrowsing-state-enum-android.patch
 src-fix/fix-safebrowsing-bridge-android-stub.patch
 src-fix/fix-safebrowsing-prefs-lib-android.patch
 src-fix/fix-safebrowsing-suspicious-notification-android.patch
+src-fix/fix-safebrowsing-suspicious-site-dialog-152.patch
+src-fix/fix-android-pref-enum-signin-safebrowsing.patch
 src-fix/fix-android-read-prefs-registration.patch
 src-fix/fix-android-token-service-seed-before-load.patch
 src-fix/fix-android-safebrowsing-cpp-includes.patch
@@ -89,6 +92,7 @@ Cromite/Add-bookmark-import-export-actions.patch
 src-fix/fix-android-extra-locales-cy-154.patch
 src-fix/fix-gms-dangling-deps-154.patch
 src-fix/fix-gms-dangling-deps-155.patch
+src-fix/fix-gms-dangling-deps-158.patch
 src-fix/fix-android-download-obfuscation-154.patch
 src-fix/fix-webview-safebrowsing-154.patch
 src-fix/fix-webview-safebrowsing-155.patch
@@ -98,5 +102,6 @@ Extensions/Ultimatum/load-crx.patch
 Extensions/misc/extensions-menu-null-guard.patch
 Own/enable-extensions-by-default.patch
 Own/disable-gemini-by-default.patch
+src-fix/fix-content-analysis-delegate-android-158.patch
 
 #Other/debug-fix.patch
