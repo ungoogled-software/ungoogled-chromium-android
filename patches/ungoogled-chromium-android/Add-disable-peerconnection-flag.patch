@@ -4,11 +4,11 @@ author: bearinmindcat <bearincrypto@gmail.com>
 date: Sat, 31 Oct 2026
 
 ---
-                               chrome/browser/ungoogled_flag_entries.h | 4 ++++
-                                  third_party/blink/common/features.cc | 3 +++
-                            third_party/blink/public/common/features.h | 3 +++
-..._party/blink/renderer/modules/peerconnection/rtc_peer_connection.cc | 9 +++++++++
-4 files changed, 19 insertions(+)
+ chrome/browser/ungoogled_flag_entries.h                           | 4 ++++
+ third_party/blink/common/features.cc                              | 3 +++
+ third_party/blink/public/common/features.h                        | 3 +++
+ .../blink/renderer/modules/peerconnection/rtc_peer_connection.cc  | 8 ++++++++
+ 4 files changed, 18 insertions(+)
 
 --- a/chrome/browser/ungoogled_flag_entries.h
 +++ b/chrome/browser/ungoogled_flag_entries.h
@@ -25,7 +25,7 @@ date: Sat, 31 Oct 2026
       "Forces the result of the browser's IPv6 probing (i.e. IPv6 connectivity test) to be unsuccessful. This causes IPv4 addresses to be prioritized over IPv6 addresses. Without this flag, the probing result is set to be successful, which causes IPv6 to be used over IPv4 when possible. ungoogled-chromium flag.",
 --- a/third_party/blink/common/features.cc
 +++ b/third_party/blink/common/features.cc
-@@ -610,6 +610,9 @@
+@@ -610,6 +610,9 @@ BASE_FEATURE(kDevToolsImprovedNetworkErr
  
  BASE_FEATURE(kDevToolsAdsPanel, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -37,7 +37,7 @@ date: Sat, 31 Oct 2026
  
 --- a/third_party/blink/public/common/features.h
 +++ b/third_party/blink/public/common/features.h
-@@ -422,6 +422,9 @@
+@@ -422,6 +422,9 @@ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE
  // Enables the DevTools 'Application > Application > Ads' panel.
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kDevToolsAdsPanel);
  
@@ -57,7 +57,7 @@ date: Sat, 31 Oct 2026
  #include "third_party/blink/public/platform/platform.h"
  #include "third_party/blink/public/platform/task_type.h"
  #include "third_party/blink/public/platform/web_crypto_algorithm.h"
-@@ -685,6 +686,14 @@
+@@ -685,6 +686,14 @@ RTCPeerConnection* RTCPeerConnection::Cr
      ExecutionContext* context,
      const RTCConfiguration* rtc_configuration,
      ExceptionState& exception_state) {

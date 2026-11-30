@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/chrome/browser/safe_browsing/BUILD.gn
 +++ b/chrome/browser/safe_browsing/BUILD.gn
-@@ -125,6 +125,7 @@
+@@ -125,6 +125,7 @@ static_library("safe_browsing") {
    if (is_android) {
      deps += [
        "//chrome/browser/password_manager/android:utils",
@@ -12,7 +12,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
        "//components/safe_browsing/android:safe_browsing_api_handler",
 --- a/chrome/browser/sync/sync_service_factory.cc
 +++ b/chrome/browser/sync/sync_service_factory.cc
-@@ -313,6 +313,8 @@
+@@ -313,6 +313,8 @@ syncer::DataTypeController::TypeVector C
  
    builder.SetDataTypeStoreService(
        DataTypeStoreServiceFactory::GetForProfile(profile));
@@ -21,7 +21,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
  
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    builder.SetExtensionSyncService(ExtensionSyncService::Get(profile));
-@@ -407,7 +409,114 @@
+@@ -407,7 +409,114 @@ std::unique_ptr<KeyedService> BuildSyncS
      std::optional<syncer::CreateHttpPostProviderFactory>
          create_http_post_provider_factory_for_test,
      content::BrowserContext* context) {
@@ -136,7 +136,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
  }
  
  }  // namespace
-@@ -475,6 +584,7 @@
+@@ -475,6 +584,7 @@ SyncServiceFactory::SyncServiceFactory()
    DependsOn(PasswordSenderServiceFactory::GetInstance());
    DependsOn(ProfilePasswordStoreFactory::GetInstance());
  

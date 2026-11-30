@@ -157,6 +157,7 @@ function prepare_repos {
   git config --global http.lowSpeedTime 900
   [ $_sync_rc -eq 0 ] || return $_sync_rc
 
+  sed -i 's#http://airlock-proxy\.uplink\.goog:999/npm/artifact-foundry-prod/ah-3p-staging-npm/#https://registry.npmjs.org/#g' src/third_party/node/package-lock.json
   ( src/third_party/node/update_npm_deps ) || return $?
   _rollup_pkg="src/third_party/devtools-frontend/src/node_modules/rollup/package.json"
   if [ -f "${_rollup_pkg}" ]; then

@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/components/signin/internal/identity_manager/primary_account_manager.cc
 +++ b/components/signin/internal/identity_manager/primary_account_manager.cc
-@@ -222,6 +222,8 @@
+@@ -222,6 +222,8 @@ PrimaryAccountManager::~PrimaryAccountMa
  
  // static
  void PrimaryAccountManager::RegisterProfilePrefs(PrefRegistrySimple* registry) {
@@ -13,7 +13,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
  // static
 --- a/components/signin/public/base/signin_prefs.cc
 +++ b/components/signin/public/base/signin_prefs.cc
-@@ -31,6 +31,8 @@
+@@ -31,6 +31,8 @@ void SigninPrefs::RegisterProfilePrefs(P
    SigninPrefsAccessor::RegisterProfilePrefs(registry,
                                              base::PassKey<SigninPrefs>());
    registry->RegisterIntegerPref(kAccountMetricsNextUnassignedId, 0);

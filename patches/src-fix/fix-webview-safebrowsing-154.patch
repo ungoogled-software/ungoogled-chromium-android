@@ -2,7 +2,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
 
 --- a/android_webview/browser/aw_browser_context.cc
 +++ b/android_webview/browser/aw_browser_context.cc
-@@ -583,8 +583,6 @@
+@@ -581,8 +581,6 @@ void AwBrowserContext::BuildVisitedLinkT
  }
  
  void AwBrowserContext::SetExtendedReportingAllowed(bool allowed) {
@@ -37,7 +37,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
  
  namespace android_webview {
  
-@@ -66,9 +66,6 @@
+@@ -66,9 +66,6 @@ AwURLLoaderThrottleProvider::CreateThrot
    if (!is_frame_resource) {
      if (safe_browsing_remote_)
        safe_browsing_.Bind(std::move(safe_browsing_remote_));
@@ -65,7 +65,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
  namespace {
  
  constexpr char kCanCheckUrlBaseHistogramName[] = "SB2.RemoteCall.CanCheckUrl";
-@@ -204,11 +202,7 @@
+@@ -204,11 +202,7 @@ void RemoteSafeBrowsingDatabaseManager::
      return;
    }
  
@@ -80,7 +80,7 @@ author: bearinmindcat <bearincrypto@gmail.com>
                                  /*url_on_high_confidence_allowlist=*/is_match,
 --- a/components/safe_browsing/content/browser/triggers/trigger_manager.cc
 +++ b/components/safe_browsing/content/browser/triggers/trigger_manager.cc
-@@ -125,9 +125,9 @@
+@@ -125,9 +125,9 @@ TriggerManager::GetDataCollectionPermiss
      const PrefService& pref_service,
      content::WebContents* web_contents) {
    return DataCollectionPermissions(

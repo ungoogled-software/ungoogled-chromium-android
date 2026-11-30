@@ -5,15 +5,18 @@ author: Wengling Chen <feiyu2817@gmail.com>
 diff '--color=auto' -ur orig/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java new/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -4827,4 +4827,4 @@ public class ChromeTabbedActivity extend
+@@ -4828,7 +4828,7 @@ public class ChromeTabbedActivity extend
+                     .createNewTab(params, TabLaunchType.FROM_CHROME_UI, currentTab);
              RecordUserAction.record("MobileMenuChromeWebstore");
          } else if (id == R.id.exit_id) {
 -            ApplicationLifetime.terminate(false);
 +            ApplicationLifetime.terminateAndroid();
          } else if (id == R.id.close_all_tabs_menu_id) {
+             boolean allowUndo = TabClosureParamsUtils.shouldAllowUndo(triggeringMotion);
+ 
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
-@@ -3071,7 +3071,7 @@ public abstract class ChromeActivity ext
+@@ -3122,7 +3122,7 @@ public abstract class ChromeActivity ext
          }
  
          if (id == R.id.exit_id) {

@@ -3,12 +3,12 @@ Date: Fri, 22 Jun 2018 17:16:07 +0200
 Subject: kill TOS and metrics opt-out
 
 ---
-...e/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java | 5 ++---
-1 file changed, 2 insertions(+), 3 deletions(-)
+ chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java | 4 ++--
+ 1 file changed, 2 insertions(+), 3 deletions(-)
 
 --- a/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java
 +++ b/chrome/browser/ui/android/signin/java/src/org/chromium/chrome/browser/ui/signin/fullscreen_signin/FullscreenSigninMediator.java
-@@ -352,8 +352,7 @@
+@@ -352,8 +352,7 @@ public class FullscreenSigninMediator
          // 1. Update all fields.
          mIsSigninSupported = isSigninSupported(profile);
          if (hasPolicies) {
@@ -18,7 +18,7 @@ Subject: kill TOS and metrics opt-out
              mIsSigninForcedByPolicy = ForcedSigninController.isForcedSigninPolicyEnabled();
              mForcedSigninToken =
                      mIsSigninForcedByPolicy
-@@ -1044,7 +1043,7 @@
+@@ -1044,7 +1043,7 @@ public class FullscreenSigninMediator
       * line has a TOS link. Second line appears only if MetricsReporting is not disabled by policy.
       */
      private @Nullable SpannableString getFooterString(boolean isMetricsReportingDisabled) {

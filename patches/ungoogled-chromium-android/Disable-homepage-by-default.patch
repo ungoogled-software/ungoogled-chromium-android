@@ -3,12 +3,12 @@ Date: Tue, 11 Aug 2020 16:07:07 -0400
 Subject: Disable google homepage by default
 
 ---
-.../java/src/org/chromium/chrome/browser/homepage/HomepageManager.java | 4 +---
-1 file changed, 1 insertion(+), 3 deletions(-)
+ .../java/src/org/chromium/chrome/browser/homepage/HomepageManager.java  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 --- a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
-@@ -349,9 +349,7 @@
+@@ -349,9 +349,7 @@ public class HomepageManager
       */
      @VisibleForTesting
      boolean getPrefHomepageEnabled() {

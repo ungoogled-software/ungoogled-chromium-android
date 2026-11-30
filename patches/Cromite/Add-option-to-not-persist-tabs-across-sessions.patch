@@ -8,7 +8,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
 ---
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -42,6 +42,11 @@
+@@ -42,6 +42,11 @@ found in the LICENSE file.
          android:title="@string/settings_incognito_tab_lock_title"
          android:summary="@string/settings_incognito_tab_lock_summary_android_setting_off"
          android:persistent="false" />
@@ -22,7 +22,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
          android:key="security_section"
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -56,6 +56,7 @@
+@@ -56,6 +56,7 @@ import org.chromium.base.ApplicationStat
  import org.chromium.base.Callback;
  import org.chromium.base.CallbackController;
  import org.chromium.base.CallbackUtils;
@@ -30,7 +30,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  import org.chromium.base.CommandLine;
  import org.chromium.base.DeviceInfo;
  import org.chromium.base.IntentUtils;
-@@ -2599,8 +2600,10 @@
+@@ -2599,8 +2600,10 @@ public class ChromeTabbedActivity extend
                          ActivityRestoreState.NUM_ENTRIES);
              }
  
@@ -44,7 +44,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
              if (noRestoreState) {
 --- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,7 @@ import static org.chromium.components.co
  
  import android.content.Context;
  import android.content.Intent;
@@ -52,7 +52,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  import android.graphics.drawable.Drawable;
  import android.os.Bundle;
  import android.text.SpannableString;
-@@ -25,6 +26,7 @@
+@@ -25,6 +26,7 @@ import androidx.preference.Preference;
  
  import org.chromium.base.ApiCompatibilityUtils;
  import org.chromium.base.Callback;
@@ -60,7 +60,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  import org.chromium.base.IntentUtils;
  import org.chromium.base.metrics.RecordHistogram;
  import org.chromium.base.metrics.RecordUserAction;
-@@ -102,6 +104,7 @@
+@@ -102,6 +104,7 @@ public class PrivacySettings extends Chr
      @VisibleForTesting static final String PREF_DO_NOT_TRACK = "do_not_track";
      @VisibleForTesting static final String PREF_UNIVERSAL_OPT_OUT = "universal_opt_out";
      @VisibleForTesting static final String PREF_THIRD_PARTY_COOKIES = "third_party_cookies";
@@ -68,7 +68,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
      private static final String PREF_ADVANCED_PROTECTION_INFO = "advanced_protection_info";
      private static final int SECURE_CONNECTIONS_MESSAGE_ID =
              R.string.settings_privacy_and_security_advanced_protection_secure_connections_bullet;
-@@ -355,7 +358,11 @@
+@@ -355,7 +358,11 @@ public class PrivacySettings extends Chr
      @Override
      public boolean onPreferenceChange(Preference preference, Object newValue) {
          String key = preference.getKey();
@@ -81,7 +81,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
              UserPrefs.get(getProfile())
                      .setBoolean(Pref.CAN_MAKE_PAYMENT_ENABLED, (boolean) newValue);
          } else if (PREF_HTTPS_FIRST_MODE_LEGACY.equals(key)) {
-@@ -417,6 +424,10 @@
+@@ -417,6 +424,10 @@ public class PrivacySettings extends Chr
                              getContext(), getProfile()));
          }
  
@@ -102,7 +102,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  import org.chromium.base.metrics.RecordHistogram;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.chrome.browser.preferences.Pref;
-@@ -73,6 +74,11 @@
+@@ -73,6 +74,11 @@ public class StartupHelper {
       */
      public void initializeTabGroupSync() {
          LogUtils.log(TAG, "initializeTabGroupSync");
@@ -116,7 +116,7 @@ License: GPL-3.0-only - https://spdx.org/licenses/GPL-3.0-only.html
  
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -2712,6 +2712,12 @@
+@@ -2712,6 +2712,12 @@ To change this setting, <ph name="BEGIN_
        <message name="IDS_ACCESSIBILITY_TAB_SWITCHER_TITLE" desc="Accessibility label of the current window when Grid Tab Switcher is shown.">
          All tabs
        </message>

@@ -4,12 +4,12 @@ Date: Tue, 1 Dec 2020 00:56:57 -0500
 Subject: [PATCH] disable autofill server communication by default
 
 ---
-components/autofill/core/common/autofill_debug_features.cc | 2 +-
-1 file changed, 1 insertion(+), 1 deletion(-)
+  components/autofill/core/common/autofill_debug_features.cc | 2 +-
+  1 file changed, 1 insertion(+), 1 deletion(-)
 
 --- a/components/autofill/core/common/autofill_debug_features.cc
 +++ b/components/autofill/core/common/autofill_debug_features.cc
-@@ -140,7 +140,7 @@
+@@ -140,7 +140,7 @@ BASE_FEATURE_PARAM(std::string,
  // autofill server API url up to the parent "directory" of the "query" and
  // "upload" resources.
  // i.e., https://other.autofill.server:port/tbproxy/af/

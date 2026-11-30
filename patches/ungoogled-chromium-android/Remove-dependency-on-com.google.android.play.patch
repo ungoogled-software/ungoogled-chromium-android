@@ -1,6 +1,8 @@
 From: Wengling Chen <feiyu2817@gmail.com>
 Date: Fri, 1 Nov 2019 23:01:41 +0100
 Subject: Remove dependency on com.google.android.play
+author: bearinmindcat <bearincrypto@gmail.com>
+date: Thu, 26 Nov 2026
 
 ---
   chrome/android/BUILD.gn                            |  3 --
@@ -11,7 +13,7 @@ Subject: Remove dependency on com.google.android.play
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -2255,9 +2255,6 @@ if (_is_default_toolchain) {
+@@ -2280,9 +2280,6 @@ if (_is_default_toolchain) {
        deps += [
          "//chrome/browser/ui/android/app_rating:play_review_aar_for_clank_java",
        ]
@@ -23,7 +25,7 @@ Subject: Remove dependency on com.google.android.play
      if (dfmify_dev_ui) {
 --- a/chrome/browser/ui/android/app_rating/BUILD.gn
 +++ b/chrome/browser/ui/android/app_rating/BUILD.gn
-@@ -57,8 +57,6 @@ android_library("impl_java") {
+@@ -58,8 +58,6 @@ android_library("impl_java") {
    ]
    if (enable_chrome_android_internal) {
      deps += [ ":play_review_aar_for_clank_java" ]
@@ -32,7 +34,7 @@ Subject: Remove dependency on com.google.android.play
    }
  }
  
-@@ -91,7 +89,5 @@ robolectric_library("junit") {
+@@ -93,7 +91,5 @@ robolectric_library("junit") {
    ]
    if (enable_chrome_android_internal) {
      deps += [ ":play_review_aar_for_clank_java" ]
@@ -115,7 +117,7 @@ Subject: Remove dependency on com.google.android.play
  }
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -188,16 +188,6 @@
+@@ -190,16 +190,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.

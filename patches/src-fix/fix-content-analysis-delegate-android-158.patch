@@ -1,0 +1,54 @@
+author: bearinmindcat <bearincrypto@gmail.com>
+
+--- a/chrome/browser/enterprise/connectors/analysis/content_analysis_delegate.cc
++++ b/chrome/browser/enterprise/connectors/analysis/content_analysis_delegate.cc
+@@ -396,6 +396,7 @@ bool ContentAnalysisDelegate::IsEnabled(
+                                         GURL url,
+                                         Data* data,
+                                         AnalysisConnector connector) {
++#if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
+   auto* service = ConnectorsServiceFactory::GetForBrowserContext(profile);
+   // If the corresponding Connector policy isn't set, don't perform scans.
+   if (!service || !service->IsConnectorEnabled(connector)) {
+@@ -415,6 +416,9 @@ bool ContentAnalysisDelegate::IsEnabled(
+   }
+ 
+   return true;
++#else
++  return false;
++#endif
+ }
+ 
+ // static
+@@ -1022,7 +1026,11 @@ void ContentAnalysisDelegate::FillAllRes
+ }
+ 
+ BinaryUploadService* ContentAnalysisDelegate::GetBinaryUploadService() {
++#if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
+   return GetBinaryUploadServiceForConnector(profile_, data_.settings);
++#else
++  return nullptr;
++#endif
+ }
+ 
+ safe_browsing::SafeBrowsingNavigationObserverManager*
+--- a/chrome/browser/enterprise/connectors/analysis/files_request_handler.cc
++++ b/chrome/browser/enterprise/connectors/analysis/files_request_handler.cc
+@@ -258,6 +258,7 @@ std::unique_ptr<FileAnalysisRequestBase>
+     base::OnceCallback<void(const BinaryUploadRequest&)>
+         request_start_callback) {
+   CHECK_LT(index, paths_.size(), base::NotFatalUntil::M161);
++#if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
+   base::FilePath path = paths_[index];
+   return std::make_unique<safe_browsing::FileAnalysisRequest>(
+       settings, path, path.BaseName(),
+@@ -266,6 +267,9 @@ std::unique_ptr<FileAnalysisRequestBase>
+       std::move(request_start_callback),
+       /* is_obfuscated */ false,
+       /* force_sync_hash_computation */ false);
++#else
++  NOTREACHED();
++#endif
+ }
+ 
+ void FilesRequestHandler::UpdateRequestHandlerResult(

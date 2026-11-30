@@ -1,10 +1,10 @@
 ---
-...rg/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java | 5 ++++-
-1 file changed, 4 insertions(+), 1 deletion(-)
+ components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java |    5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 --- a/components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java
 +++ b/components/gcm_driver/instance_id/android/java/src/org/chromium/components/gcm_driver/instance_id/InstanceIDBridge.java
-@@ -130,7 +130,10 @@
+@@ -130,7 +130,10 @@ public class InstanceIDBridge {
                              SubscriptionFlagManager.buildSubscriptionUniqueId(
                                      mSubtype, authorizedEntity),
                              flags);

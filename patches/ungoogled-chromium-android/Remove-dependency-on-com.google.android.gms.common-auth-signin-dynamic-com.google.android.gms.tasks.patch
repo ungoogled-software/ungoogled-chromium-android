@@ -3,6 +3,8 @@ Date: Sat, 2 Nov 2019 08:58:19 +0100
 Subject: Remove dependency on
  com.google.android.gms.common/auth/signin/dynamic,
  com.google.android.gms.tasks
+author: bearinmindcat <bearincrypto@gmail.com>
+date: Thu, 26 Nov 2026
 
 ---
   chrome/android/BUILD.gn                            |   3 -
@@ -45,7 +47,7 @@ Subject: Remove dependency on
 
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -319,9 +319,6 @@ if (_is_default_toolchain) {
+@@ -321,9 +321,6 @@ if (_is_default_toolchain) {
        ":screenshot_provider_java",
        ":usage_stats_proto_java",
        ":xr_java",
@@ -128,14 +130,15 @@ Subject: Remove dependency on
      "//chrome/browser/lifetime/android:java",
 --- a/chrome/browser/omaha/android/BUILD.gn
 +++ b/chrome/browser/omaha/android/BUILD.gn
-@@ -33,7 +33,6 @@
+@@ -33,8 +33,6 @@ android_library("java") {
    ]
    deps = [
      ":update_proto_java",
 -    "$google_play_services_package:google_play_services_base_java",
-     "$google_play_services_package:google_play_services_tasks_java",
+-    "$google_play_services_package:google_play_services_tasks_java",
      "//base:base_java",
      "//base:base_shared_preferences_java",
+     "//base:service_loader_java",
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/UpdateStatusProvider.java
 @@ -16,8 +16,6 @@ import android.text.TextUtils;
@@ -195,7 +198,7 @@ Subject: Remove dependency on
      ]
    }
  
-@@ -53,7 +51,6 @@ android_library("impl_java") {
+@@ -54,7 +52,6 @@ android_library("impl_java") {
    proguard_configs = [ "proguard.flags" ]
    deps = [
      ":java",
@@ -205,7 +208,7 @@ Subject: Remove dependency on
      "//third_party/androidx:androidx_annotation_annotation_java",
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
-@@ -227,7 +227,6 @@ android_library("java") {
+@@ -233,7 +233,6 @@ android_library("java") {
  
    deps = [
      ":java_resources",
@@ -213,7 +216,7 @@ Subject: Remove dependency on
      "//base:base_java",
      "//base:content_uri_utils_java",
      "//base:service_loader_java",
-@@ -660,7 +659,6 @@ robolectric_library("junit") {
+@@ -676,7 +675,6 @@ robolectric_library("junit") {
    deps = [
      ":java",
      ":java_resources",
@@ -252,7 +255,7 @@ Subject: Remove dependency on
        "//content/public/android:content_java",
 --- a/chrome/test/android/BUILD.gn
 +++ b/chrome/test/android/BUILD.gn
-@@ -402,8 +402,6 @@ android_library("chrome_java_integration
+@@ -410,8 +410,6 @@ android_library("chrome_java_integration
  
    deps = [
      ":chrome_java_test_support_common",
@@ -369,7 +372,7 @@ Subject: Remove dependency on
                  RecordUserAction.record("Signin_Android_GmsUserRecoverableDialogShown");
 --- a/components/media_router/browser/android/BUILD.gn
 +++ b/components/media_router/browser/android/BUILD.gn
-@@ -12,8 +12,6 @@ android_library("java") {
+@@ -10,8 +10,6 @@ android_library("java") {
    resources_package = "org.chromium.components.media_router"
    deps = [
      ":java_resources",
@@ -378,7 +381,7 @@ Subject: Remove dependency on
      "//base:base_java",
      "//build/android:build_java",
      "//components/browser_ui/media/android:java",
-@@ -142,8 +140,6 @@ robolectric_library("junit") {
+@@ -140,8 +138,6 @@ robolectric_library("junit") {
    deps = [
      ":java",
      ":test_support_java",
@@ -389,7 +392,7 @@ Subject: Remove dependency on
      "//base:base_junit_test_support",
 --- a/components/media_router/browser/android/java/src/org/chromium/components/media_router/BrowserMediaRouter.java
 +++ b/components/media_router/browser/android/java/src/org/chromium/components/media_router/BrowserMediaRouter.java
-@@ -9,9 +9,6 @@ import static org.chromium.build.NullUti
+@@ -13,9 +13,6 @@ import android.os.Build;
  import androidx.annotation.VisibleForTesting;
  import androidx.mediarouter.media.MediaRouter;
  
@@ -399,7 +402,7 @@ Subject: Remove dependency on
  import org.jni_zero.CalledByNative;
  import org.jni_zero.JNINamespace;
  import org.jni_zero.JniType;
-@@ -47,23 +44,7 @@ public class BrowserMediaRouter implemen
+@@ -62,23 +59,7 @@ public class BrowserMediaRouter implemen
              new MediaRouteProvider.Factory() {
                  @Override
                  public void addProviders(MediaRouteManager manager) {
@@ -558,7 +561,7 @@ Subject: Remove dependency on
  
 --- a/content/test/BUILD.gn
 +++ b/content/test/BUILD.gn
-@@ -3869,9 +3869,6 @@ if (is_android) {
+@@ -3921,9 +3921,6 @@ if (is_android) {
      testonly = true
      sources = content_java_sources_needing_jni
      deps = [
@@ -570,7 +573,7 @@ Subject: Remove dependency on
        "//third_party/jni_zero:jni_zero_java",
 --- a/device/BUILD.gn
 +++ b/device/BUILD.gn
-@@ -523,8 +523,6 @@ if (is_android) {
+@@ -524,8 +524,6 @@ if (is_android) {
        "vr/public/junit/src/org/chromium/device/vr/XrFeatureStatusTest.java",
      ]
      deps = [
@@ -581,7 +584,7 @@ Subject: Remove dependency on
        "//base:base_junit_test_support",
 --- a/services/BUILD.gn
 +++ b/services/BUILD.gn
-@@ -204,9 +204,6 @@ if (is_android) {
+@@ -201,9 +201,6 @@ if (is_android) {
        "shape_detection/android/junit/src/org/chromium/shape_detection/BitmapUtilsTest.java",
      ]
      deps = [
@@ -591,7 +594,7 @@ Subject: Remove dependency on
        "//base:base_java",
        "//base:base_java_test_support",
        "//base:base_junit_test_support",
-@@ -245,8 +242,6 @@ if (is_android) {
+@@ -243,8 +240,6 @@ if (is_android) {
        "shape_detection/android/javatests/src/org/chromium/shape_detection/TextDetectionImplTest.java",
      ]
      deps = [
@@ -602,7 +605,7 @@ Subject: Remove dependency on
        "//mojo/public/java:base_java",
 --- a/services/device/geolocation/BUILD.gn
 +++ b/services/device/geolocation/BUILD.gn
-@@ -163,9 +163,6 @@ if (is_android) {
+@@ -161,9 +161,6 @@ if (is_android) {
  
      deps = [
        ":geolocation_jni_headers",
@@ -614,7 +617,7 @@ Subject: Remove dependency on
        "//components/location/android:location_java",
 --- a/services/shape_detection/BUILD.gn
 +++ b/services/shape_detection/BUILD.gn
-@@ -130,8 +130,6 @@ if (is_android) {
+@@ -128,8 +128,6 @@ if (is_android) {
      ]
  
      deps = [
@@ -661,7 +664,7 @@ Subject: Remove dependency on
  }
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
-@@ -117,79 +117,6 @@
+@@ -117,87 +117,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -671,6 +674,8 @@ Subject: Remove dependency on
 -      info_path = "committed/libs/com_google_android_gms_play_services_base/com_google_android_gms_play_services_base.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -        "//third_party/androidx:androidx_collection_collection_java",
 -        "//third_party/androidx:androidx_core_core_java",
 -        "//third_party/androidx:androidx_fragment_fragment_java",
@@ -710,6 +715,9 @@ Subject: Remove dependency on
 -      info_path = "committed/libs/com_google_android_gms_play_services_identity_credentials/com_google_android_gms_play_services_identity_credentials.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -        "//third_party/android_deps:kotlin_stdlib_java",
 -      ]
 -    }
@@ -733,6 +741,9 @@ Subject: Remove dependency on
 -      info_path = "committed/libs/com_google_android_gms_play_services_time/com_google_android_gms_play_services_time.info"
 -      enable_bytecode_checks = false
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -      ]
 -    }
 -  }
@@ -741,7 +752,52 @@ Subject: Remove dependency on
    if (!defined(material_design_target)) {
      android_aar_prebuilt("com_google_android_material_material_java") {
        aar_path = "cipd/libs/com_google_android_material_material/material.aar"
-@@ -881,43 +808,6 @@
+@@ -266,8 +185,6 @@ if (!limit_android_deps) {
+       visibility = [ "//third_party/android_deps:*" ]
+       deps = [
+         ":com_google_android_play_core_common_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
+       ]
+     }
+   }
+@@ -279,8 +196,6 @@ if (!limit_android_deps) {
+     enable_bytecode_checks = false
+     deps = [
+       ":com_google_android_play_core_common_java",
+-      "$google_play_services_package:google_play_services_basement_java",
+-      "$google_play_services_package:google_play_services_tasks_java",
+     ]
+   }
+ 
+@@ -399,9 +314,6 @@ if (!limit_android_deps) {
+           "committed/libs/com_google_mlkit_common/com_google_mlkit_common.info"
+       enable_bytecode_checks = false
+       deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
+         "//third_party/androidx:androidx_appcompat_appcompat_java",
+         "//third_party/androidx:androidx_core_core_java",
+       ]
+@@ -417,7 +329,6 @@ if (!limit_android_deps) {
+       deps = [
+         ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+         ":org_jetbrains_kotlinx_kotlinx_coroutines_guava_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+         "//third_party/android_deps:kotlin_stdlib_java",
+       ]
+     }
+@@ -435,8 +346,6 @@ if (!limit_android_deps) {
+         ":com_google_mlkit_genai_schema_java",
+         ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+         ":org_jetbrains_kotlinx_kotlinx_coroutines_guava_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
+         "//third_party/android_deps:guava_java",
+         "//third_party/android_deps:kotlin_stdlib_java",
+       ]
+@@ -901,49 +810,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -758,6 +814,9 @@ Subject: Remove dependency on
 -        "//third_party/androidx:*",
 -      ]
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -      ]
 -    }
 -  }
@@ -776,6 +835,9 @@ Subject: Remove dependency on
 -        "//third_party/androidx:*",
 -      ]
 -      deps = [
+-        "$google_play_services_package:google_play_services_base_java",
+-        "$google_play_services_package:google_play_services_basement_java",
+-        "$google_play_services_package:google_play_services_tasks_java",
 -        "//third_party/androidx:androidx_core_core_java",
 -      ]
 -    }
@@ -785,7 +847,23 @@ Subject: Remove dependency on
    android_aar_prebuilt("com_google_android_play_core_common_java") {
      aar_path = "cipd/libs/com_google_android_play_core_common/core-common.aar"
      info_path = "committed/libs/com_google_android_play_core_common/com_google_android_play_core_common.info"
-@@ -1617,26 +1507,6 @@
+@@ -1033,7 +899,6 @@ if (!limit_android_deps) {
+         "//third_party/androidx:*",
+       ]
+       deps = [
+-        "$google_play_services_package:google_play_services_tasks_java",
+       ]
+     }
+   }
+@@ -1053,7 +918,6 @@ if (!limit_android_deps) {
+         "//third_party/androidx:*",
+       ]
+       deps = [
+-        "$google_play_services_package:google_play_services_basement_java",
+       ]
+     }
+   }
+@@ -1645,27 +1509,6 @@ if (!limit_android_deps) {
    }
  
    # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
@@ -804,6 +882,7 @@ Subject: Remove dependency on
 -    ]
 -    deps = [
 -      ":org_jetbrains_kotlinx_kotlinx_coroutines_core_java",
+-      "$google_play_services_package:google_play_services_tasks_java",
 -      "//third_party/android_deps:kotlin_stdlib_java",
 -    ]
 -  }
@@ -822,6 +901,17 @@ Subject: Remove dependency on
      "//base:base_java_test_support",
      "//base/test:test_support_java",
      "//build/android:build_java",
+--- a/third_party/android_deps/overrides.gni
++++ b/third_party/android_deps/overrides.gni
+@@ -105,8 +105,6 @@ template("define_override_android_deps_t
+         sources =
+             [ "util/org/chromium/gms/ChromiumPlayServicesAvailability.java" ]
+         deps = [
+-          "$google_play_services_package:google_play_services_base_java",
+-          "$google_play_services_package:google_play_services_basement_java",
+           "//base:resetters_java",
+         ]
+       }
 --- a/third_party/android_deps/util/org/chromium/gms/ChromiumPlayServicesAvailability.java
 +++ b/third_party/android_deps/util/org/chromium/gms/ChromiumPlayServicesAvailability.java
 @@ -5,9 +5,6 @@ package org.chromium.gms;

@@ -3,7 +3,7 @@ author: Wengling Chen <feiyu2817@gmail.com>
 author: bearinmindcat <bearincrypto@gmail.com>
 date: Fri, 10 Jul 2026
 ---
-diff --git a/ungoogled-chromium/flags.gn b/flags.gn
+diff --git a/ungoogled-chromium/flags.gn b/ungoogled-chromium/flags.gn
 index 8394b02..40909d5 100644
 --- a/ungoogled-chromium/flags.gn
 +++ b/ungoogled-chromium/flags.gn
@@ -15,7 +15,7 @@ index 8394b02..40909d5 100644
  google_api_key=""
  google_default_client_id=""
  google_default_client_secret=""
-diff --git a/ungoogled-chromium/pruning.list b/pruning.list
+diff --git a/ungoogled-chromium/pruning.list b/ungoogled-chromium/pruning.list
 index e737129..c434aa5 100644
 --- a/ungoogled-chromium/pruning.list
 +++ b/ungoogled-chromium/pruning.list

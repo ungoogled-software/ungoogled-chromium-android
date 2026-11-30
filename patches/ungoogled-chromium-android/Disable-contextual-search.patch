@@ -3,12 +3,12 @@ Date: Sat, 22 Feb 2020 03:42:13 -0500
 Subject: Disable contextual search by default
 
 ---
-chrome/browser/profiles/profile.cc | 2 +-
-1 file changed, 1 insertion(+), 1 deletion(-)
+ chrome/browser/profiles/profile.cc |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 --- a/chrome/browser/profiles/profile.cc
 +++ b/chrome/browser/profiles/profile.cc
-@@ -334,7 +334,7 @@
+@@ -334,7 +334,7 @@ void Profile::RegisterProfilePrefs(user_
  #if BUILDFLAG(IS_ANDROID)
    registry->RegisterStringPref(
        prefs::kContextualSearchEnabled,
