@@ -1,0 +1,38 @@
+description: enable custom search engines and site search (omnibox keyword mode) on Android
+author: PF4Public <PF4Public@users.noreply.github.com>
+
+Upstream shipped a full Android port of the desktop
+"Manage search engines and site search" settings page (M155):
+chrome/browser/search_engines/android/java/.../settings/
+(SiteSearchSettings, CustomSearchEngine/SiteSearch/InactiveShortcut
+coordinators, SiteSearchDialog), backed by
+components/search_engines/search_engine_settings_data_provider.cc
+(shared with the desktop WebUI) and the TemplateUrlService
+add/edit/remove JNI (components/search_engines/android/
+template_url_service_android.cc). The whole feature is gated behind
+omnibox::kOmniboxSiteSearch, which is disabled by default.
+
+Enabling it adds:
+- Settings > Search engine > "Manage search engines and site search":
+  add/edit/delete custom search engines (name + shortcut + URL with
+  {searchTerms}), make an engine default, site search shortcuts,
+  inactive shortcuts, engines added by extensions, and the keyboard
+  shortcut (space/tab) used for keyword mode.
+- Address bar keyword mode: type an engine's shortcut followed by the
+  keyboard shortcut and a query to search with that engine or site
+  (kKeyword/kFeaturedSearch providers + site search suggest action).
+
+The flag is also exposed as chrome://flags/#omnibox-site-search
+(Android-only), useful for testing without a rebuild.
+
+--- a/components/omnibox/common/omnibox_features.cc
++++ b/components/omnibox/common/omnibox_features.cc
+@@ -438,7 +438,7 @@
+ BASE_FEATURE(kAndroidTabSearchCloseTabButton, DISABLED);
+ 
+ // Enables keyword-based site search functionality on Android devices.
+-BASE_FEATURE(kOmniboxSiteSearch, DISABLED);
++BASE_FEATURE(kOmniboxSiteSearch, ENABLED);
+ 
+ // Enables additional site search providers for the Site search Starter Pack.
+ BASE_FEATURE(kStarterPackExpansion, enable_if(!IS_IOS));

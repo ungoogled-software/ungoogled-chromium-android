@@ -62,6 +62,7 @@ ungoogled-chromium-android/Remove-dependency-on-com.google.android.play.patch
 ungoogled-chromium-android/Remove-dependency-on-com.google.android.play.core.splitcompat-com.google.android.play.core.splitinstall.patch
 src-fix/fix-gms-consumer-stubs.patch
 ungoogled-chromium-android/Disable-contextual-search.patch
+ungoogled-chromium-android/Enable-omnibox-site-search-android.patch
 #ungoogled-chromium-android/Add-more-search-engines.patch
 #ungoogled-chromium-android/Add-folder-button-bookmark.patch
 #ungoogled-chromium-android/Enable-update-notification.patch
